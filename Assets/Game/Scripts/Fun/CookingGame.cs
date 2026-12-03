@@ -179,7 +179,7 @@ public class CookingGame : MonoBehaviour, IModal
             if (x > 390f) { x = 390f; needleDir = -1f; } if (x < -390f) { x = -390f; needleDir = 1f; }
             needle.anchoredPosition = new Vector2(x, 0f);
             if (step == 2) knife.anchoredPosition = new Vector2(x, 60f);
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
+            if (DemoInput.Down(KeyCode.Space) || Input.GetMouseButtonDown(0))
             {
                 if (x >= zoneMin && x <= zoneMax) { hits++; MurasUI.Play("word_chime", 0.5f, 1.2f); NewZone(step == 0 ? 140f : 90f); }
                 else { mistakes++; MurasUI.Play("komuz_miss", 0.6f); status.text = Loc.T("Мимо! Ещё раз.", "Missed! Again."); }
@@ -188,12 +188,12 @@ public class CookingGame : MonoBehaviour, IModal
         }
         else if (step == 1)
         {
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0)) { hits++; MurasUI.Play("tile_turn", 0.35f, 0.8f + hits * 0.02f); }
+            if (DemoInput.Down(KeyCode.Space) || Input.GetMouseButtonDown(0)) { hits++; MurasUI.Play("tile_turn", 0.35f, 0.8f + hits * 0.02f); }
             if (hits >= target) Done();
         }
         else if (step == 3)
         {
-            int side = Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow) ? 1 : Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow) ? 2 : 0;
+            int side = DemoInput.Down(KeyCode.A) || DemoInput.Down(KeyCode.LeftArrow) ? 1 : DemoInput.Down(KeyCode.D) || DemoInput.Down(KeyCode.RightArrow) ? 2 : 0;
             if (side != 0 && side != lastSide) { hits++; lastSide = side; MurasUI.Play("tile_turn", 0.4f, 1.4f); }
             if (hits >= target) Done();
         }
@@ -256,7 +256,7 @@ public class CookStation : MonoBehaviour
         Vector3 d = player.position - transform.position; d.y = 0f;
         if (d.sqrMagnitude > radius * radius) return;
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + (CookingGame.HasIngredients() ? Loc.T("готовить бешбармак", "cook beshbarmak") : Loc.T("казан для бешбармака (нужны эт, ун, пияз)", "beshbarmak kazan (needs эт, ун, пияз)")));
-        if (Input.GetKeyDown(KeyCode.E)) CookingGame.Ensure().Open();
+        if (DemoInput.Down(KeyCode.E)) CookingGame.Ensure().Open();
     }
 }
 
@@ -272,7 +272,7 @@ public class GroceriesSpot : MonoBehaviour
         Vector3 d = player.position - transform.position; d.y = 0f;
         if (d.sqrMagnitude > radius * radius) return;
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("взять продукты для бешбармака", "take groceries for beshbarmak"));
-        if (!Input.GetKeyDown(KeyCode.E)) return;
+        if (!DemoInput.Down(KeyCode.E)) return;
         foreach (string n in new[] { "et", "un", "piyaz" }) if (Inventory.Count(n) < 1) Inventory.Add(n, 1, n == "piyaz");
         Vocab.Unlock("et", "un", "piyaz");
         QuestTalk.Say("Асан", Loc.T("Бери, бери! Свежее эт, белый ун и сладкий пияз — для бешбармака лучше не найдёшь. Казан — у кухни эже.",

@@ -45,7 +45,7 @@ public class InteractionHint : MonoBehaviour
             label.text = requested;
 
         // Мягкий звук, когда игрок нажимает E рядом с чем-то интерактивным
-        if (visible && Input.GetKeyDown(KeyCode.E))
+        if (visible && DemoInput.Down(KeyCode.E))
             GameAudio.Interact();
 
         group.alpha = Mathf.MoveTowards(group.alpha, visible ? 1f : 0f, fadeSpeed * Time.deltaTime);

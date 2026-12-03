@@ -65,9 +65,10 @@ public class Tutorial : MonoBehaviour
     {
         canvas = MurasUI.Canvas("TutorialCanvas", transform, 440);
         card = MurasUI.Rect("Card", canvas.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -175), new Vector2(860, 150));
-        card.AddComponent<Image>().color = new Color(0.07f, 0.055f, 0.05f, 0.9f);
+        var cardImg = card.AddComponent<Image>(); cardImg.color = new Color(0.07f, 0.055f, 0.05f, 0.9f);
         var strip = MurasUI.Rect("Strip", card.transform, new Vector2(0, 0), new Vector2(0, 1), new Vector2(3, 0), new Vector2(6, 0));
         strip.AddComponent<Image>().color = MurasUI.Gold;
+        MurasTheme.StyleMiniPanel(cardImg);
         var c = card.transform;
         title = MurasUI.Text(c, "", 20, MurasUI.Gold, new Vector2(-110, 50), new Vector2(600, 30), FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
         text = MurasUI.Text(c, "", 22, MurasUI.Cream, new Vector2(-60, -8), new Vector2(700, 80), FontStyles.Normal, TextAlignmentOptions.TopLeft);
@@ -119,17 +120,17 @@ public class Tutorial : MonoBehaviour
             case "run":
                 bool moving = Mathf.Abs(Input.GetAxisRaw("Horizontal")) + Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.1f;
                 if (moving && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))) runTime += Time.unscaledDeltaTime;
-                if (runTime > 0.6f || Input.GetKeyDown(KeyCode.Space)) Complete();
+                if (runTime > 0.6f || DemoInput.Down(KeyCode.Space)) Complete();
                 break;
             case "talk":
                 if ((SpeechPanel.Instance != null && SpeechPanel.Instance.IsShowing) ||
                     (GameManager.Instance != null && GameManager.Instance.IsQuestCompleted("greeting"))) Complete();
                 break;
             case "quests":
-                if (Input.GetKeyDown(KeyCode.K)) Complete();
+                if (DemoInput.Down(KeyCode.K)) Complete();
                 break;
             case "xp":
-                if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) Complete();
+                if (DemoInput.Down(KeyCode.Return) || DemoInput.Down(KeyCode.KeypadEnter)) Complete();
                 break;
         }
     }

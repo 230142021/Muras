@@ -30,7 +30,7 @@ public class HintButton : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(key))
+        if (DemoInput.Down(key))
             Activate();
 
         if (label == null)

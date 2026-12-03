@@ -29,7 +29,7 @@ public class LocationPortal : MonoBehaviour
         if (distance > interactionDistance)
             return;
 
-        if (Input.GetKeyDown(KeyCode.E))
+        if (DemoInput.Down(KeyCode.E))
         {
             isLoading = true;
             SceneManager.LoadScene(targetScene);

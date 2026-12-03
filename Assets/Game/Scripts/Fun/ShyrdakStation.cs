@@ -18,6 +18,6 @@ public class ShyrdakStation : MonoBehaviour
         Vector3 d = player.position - transform.position; d.y = 0f;
         if (d.sqrMagnitude > talkDistance * talkDistance) return;
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("помочь Апе сшить шырдак", "help Apa sew a shyrdak"));
-        if (Input.GetKeyDown(KeyCode.E)) ShyrdakPuzzle.Ensure().Open();
+        if (DemoInput.Down(KeyCode.E)) ShyrdakPuzzle.Ensure().Open();
     }
 }

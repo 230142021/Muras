@@ -50,7 +50,7 @@ public class JournalWindow : MonoBehaviour, IModal
 
     void Update()
     {
-        if (!Input.GetKeyDown(key)) return;
+        if (!DemoInput.Down(key)) return;
         if (open) Close();
         else if (Modal.Free) Open();
     }

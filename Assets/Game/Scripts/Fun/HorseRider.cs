@@ -38,9 +38,9 @@ public class HorseRider : MonoBehaviour
 
     void Update()
     {
-        float v = controls ? Input.GetAxisRaw("Vertical") : 0f;
-        float h = controls ? Input.GetAxisRaw("Horizontal") : 0f;
-        bool sprint = controls && v > 0.1f && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && !tired;
+        float v = controls ? DemoInput.Axis("Vertical") : 0f;
+        float h = controls ? DemoInput.Axis("Horizontal") : 0f;
+        bool sprint = controls && v > 0.1f && (DemoInput.Key(KeyCode.LeftShift) || DemoInput.Key(KeyCode.RightShift)) && !tired;
 
         if (sprint) { Stamina = Mathf.Max(0f, Stamina - staminaDrain * Time.deltaTime); if (Stamina <= 0f) tired = true; }
         else { Stamina = Mathf.Min(1f, Stamina + staminaRegen * Time.deltaTime); if (Stamina > 0.35f) tired = false; }

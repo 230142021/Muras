@@ -89,6 +89,32 @@ public static class LearningTools
     [MenuItem("Tools/Diploma/Play Mode: Fun/Learning (debug): open dictionary")]
     static void DebugJournal() { if (JournalWindow.Instance != null) JournalWindow.Instance.Open(); }
 
+    [MenuItem("Tools/Diploma/Play Mode: Fun/Learning (debug): pause menu")]
+    static void DebugPause() { var p = UnityEngine.Object.FindAnyObjectByType<PauseMenu>(); if (p != null) p.SetPaused(!PauseMenu.IsPaused); }
+
+    [MenuItem("Tools/Diploma/Play Mode: Fun/Learning (debug): bazaar")]
+    static void DebugShop() { if (VillageShop.Instance != null) VillageShop.Instance.Open(true); }
+
+    [MenuItem("Tools/Diploma/Play Mode: Fun/Learning (debug): log overlays")]
+    static void DebugOverlays()
+    {
+        foreach (var img in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Image>(FindObjectsSortMode.None))
+            if (img.name == "Overlay")
+                Debug.Log("[Overlay] " + img.canvas?.name + " sprite=" + (img.sprite ? img.sprite.name + " tex=" + img.sprite.texture.width : "null") +
+                          " color=" + img.color + " enabled=" + img.enabled + " active=" + img.gameObject.activeInHierarchy + " type=" + img.type +
+                          " mat=" + img.materialForRendering?.shader?.name + " rect=" + img.rectTransform.rect + " cr=" + img.canvasRenderer.GetAlpha());
+    }
+
+    [MenuItem("Tools/Diploma/Play Mode: Fun/Learning (debug): log titles")]
+    static void DebugTitles()
+    {
+        foreach (var t in UnityEngine.Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (t.fontSize >= 40 || t.text == "БАЗАР")
+                Debug.Log("[Title] '" + t.text + "' canvas=" + (t.canvas ? t.canvas.rootCanvas.name : "-") + " font=" + (t.font ? t.font.name : "null") +
+                          " default=" + (TMPro.TMP_Settings.defaultFontAsset ? TMPro.TMP_Settings.defaultFontAsset.name : "null") + " margin=" + t.margin +
+                          " align=" + t.alignment + " parent=" + t.transform.parent.name + " ready=" + MurasTheme.Ready);
+    }
+
     static int shot;
     [MenuItem("Tools/Diploma/Play Mode: Fun/Learning (debug): screenshot with UI")]
     static void DebugShot()

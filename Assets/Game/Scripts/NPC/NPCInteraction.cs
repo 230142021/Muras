@@ -35,7 +35,7 @@ public class NPCInteraction : MonoBehaviour
         if (!dialogueManager.IsOpen)
             InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("поговорить с Айбеком", "talk to Aibek"));
 
-        if (Input.GetKeyDown(KeyCode.E))
+        if (DemoInput.Down(KeyCode.E))
         {
             if (dialogueManager.IsOpen)
             {

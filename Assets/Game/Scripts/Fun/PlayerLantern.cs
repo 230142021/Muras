@@ -41,7 +41,7 @@ public class PlayerLantern : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(key) && !Modal.IsOpen && !PauseMenu.IsPaused && Inventory.Count("lantern") > 0) Toggle();
+        if (DemoInput.Down(key) && !Modal.IsOpen && !PauseMenu.IsPaused && Inventory.Count("lantern") > 0) Toggle();
 
         if (!hinted && !on && DayNightCycle.IsNight && Inventory.Count("lantern") > 0)
         {

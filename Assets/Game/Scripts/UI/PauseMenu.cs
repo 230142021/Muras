@@ -62,7 +62,7 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
-        if (!Input.GetKeyDown(KeyCode.Escape)) return;
+        if (!DemoInput.Down(KeyCode.Escape)) return;
         if (AccountWindow.CloseIfOpen() || LeaderboardWindow.CloseIfOpen()) return;   // окна облака поверх паузы
         if (!IsPaused)
         {

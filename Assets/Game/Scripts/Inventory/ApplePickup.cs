@@ -40,7 +40,7 @@ public class ApplePickup : MonoBehaviour
         if (Vector3.Distance(a, p) > pickupRadius) return;
 
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("сорвать яблоко", "pick the apple"));
-        if (Input.GetKeyDown(KeyCode.E)) Collect();
+        if (DemoInput.Down(KeyCode.E)) Collect();
     }
 
     void Show(bool v)

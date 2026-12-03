@@ -105,7 +105,7 @@ public class DailyTasks : MonoBehaviour
                 Vector3 d = s.position - player.position; d.y = 0f;
                 if (d.sqrMagnitude > 2.4f * 2.4f) continue;
                 InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("пересчитать овцу (кой)", "count the sheep (кой)"));
-                if (Input.GetKeyDown(KeyCode.E))
+                if (DemoInput.Down(KeyCode.E))
                 {
                     counted.Add(s);
                     var aw = s.GetComponent<AnimalWander>();
@@ -223,7 +223,7 @@ public class DailySpot : MonoBehaviour
                     : task == DailyTasks.T.Bread ? Loc.T("взять лепёшку (нан)", "take a flatbread (нан)")
                     : Loc.T("взять вязанку дров (отун)", "take a bundle of firewood (отун)");
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + what);
-        if (!Input.GetKeyDown(KeyCode.E)) return;
+        if (!DemoInput.Down(KeyCode.E)) return;
         Inventory.Add(item);
         if (!reusable) SaveData.Set("daily_spots", SaveData.Get("daily_spots") | (1 << bit));
         Vocab.Unlock(task == DailyTasks.T.Water ? "chaka" : task == DailyTasks.T.Bread ? "nan" : "otun");

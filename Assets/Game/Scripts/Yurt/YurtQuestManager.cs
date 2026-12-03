@@ -183,7 +183,7 @@ public class YurtQuestManager : MonoBehaviour, IQuestHintSource
         if (quizActive && answerButtons != null)
         {
             for (int i = 0; i < answerButtons.Length && i < 9; i++)
-                if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i))
+                if (DemoInput.Down(KeyCode.Alpha1 + i) || DemoInput.Down(KeyCode.Keypad1 + i))
                 {
                     CheckAnswer(i);
                     break;
@@ -218,7 +218,7 @@ public class YurtQuestManager : MonoBehaviour, IQuestHintSource
         else if (!string.IsNullOrEmpty(hint))
             InteractionHint.Request(hint);
 
-        if (!Input.GetKeyDown(KeyCode.E))
+        if (!DemoInput.Down(KeyCode.E))
             return;
 
         if (stage == 0 && nearAksakal)

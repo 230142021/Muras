@@ -52,7 +52,7 @@ public class InventoryWindow : MonoBehaviour, IModal
             float left = PlayerBuff.SecondsLeft;
             buffHud.text = left > 0.5f ? Loc.T("Бодрость: ", "Energy: ") + "<b>" + PlayerBuff.Source + "</b>  " + Mathf.CeilToInt(left) + Loc.T(" с", " s") : "";
         }
-        if (Input.GetKeyDown(KeyCode.I) || Input.GetKeyDown(KeyCode.Tab))
+        if (DemoInput.Down(KeyCode.I) || DemoInput.Down(KeyCode.Tab))
         {
             if (open) Close();
             else if (Modal.Free) Open(false);

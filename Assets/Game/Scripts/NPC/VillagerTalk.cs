@@ -49,7 +49,7 @@ public class VillagerTalk : MonoBehaviour
         if (d.sqrMagnitude > talkDistance * talkDistance) return;
 
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("поговорить с " + nameRu, "talk to " + nameEn));
-        if (Input.GetKeyDown(KeyCode.E)) Say();
+        if (DemoInput.Down(KeyCode.E)) Say();
     }
 
     void Say()

@@ -84,7 +84,7 @@ public class VillageShop : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(wardrobeKey) && !PauseMenu.IsPaused)
+        if (DemoInput.Down(wardrobeKey) && !PauseMenu.IsPaused)
         {
             if (IsOpen) Close();
             else if (!InDialogue() && !Modal.IsOpen && !RaceManager.Active) Open(false);

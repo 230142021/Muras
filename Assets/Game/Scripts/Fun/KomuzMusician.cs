@@ -32,6 +32,6 @@ public class KomuzMusician : MonoBehaviour
         Vector3 d = player.position - transform.position; d.y = 0f;
         if (d.sqrMagnitude > talkDistance * talkDistance) return;
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("сыграть на комузе с Нурланом", "play the komuz with Nurlan"));
-        if (Input.GetKeyDown(KeyCode.E)) KomuzGame.Ensure().Open();
+        if (DemoInput.Down(KeyCode.E)) KomuzGame.Ensure().Open();
     }
 }

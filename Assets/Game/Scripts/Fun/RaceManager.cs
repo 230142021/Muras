@@ -221,7 +221,7 @@ public class RaceManager : MonoBehaviour
             if (staminaFill != null) { staminaFill.fillAmount = horse != null ? horse.Stamina : 0f; }
         }
 
-        if (!finished && Input.GetKeyDown(KeyCode.Q)) EndRace(false);
+        if (!finished && DemoInput.Down(KeyCode.Q)) EndRace(false);
         if (!finished && horse != null && Vector3.Distance(horse.transform.position, gates[0].position) > 160f) EndRace(false);
     }
 

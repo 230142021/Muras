@@ -50,7 +50,7 @@ public class PlayerMovement : MonoBehaviour
 
         Vector2 input = inDialogue
             ? Vector2.zero
-            : new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+            : new Vector2(DemoInput.Axis("Horizontal"), DemoInput.Axis("Vertical"));
         input = Vector2.ClampMagnitude(input, 1f);
 
         // Направление движения зависит от камеры.
@@ -69,7 +69,7 @@ public class PlayerMovement : MonoBehaviour
 
         bool hasInput = direction.sqrMagnitude > 0.01f;
         IsRunning = hasInput &&
-                    (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+                    (DemoInput.Key(KeyCode.LeftShift) || DemoInput.Key(KeyCode.RightShift));
 
         // Плавный разгон и торможение вместо мгновенного старта.
         float targetSpeed = hasInput ? (IsRunning ? runSpeed : walkSpeed) * direction.magnitude : 0f;
@@ -95,7 +95,7 @@ public class PlayerMovement : MonoBehaviour
                 verticalVelocity = -2f;
         }
 
-        if (!inDialogue && Input.GetKeyDown(KeyCode.Space) && IsGrounded && verticalVelocity <= 0f)
+        if (!inDialogue && DemoInput.Down(KeyCode.Space) && IsGrounded && verticalVelocity <= 0f)
         {
             verticalVelocity = Mathf.Sqrt(jumpApexHeight * -2f * gravity);
             lastGroundedTime = float.NegativeInfinity;

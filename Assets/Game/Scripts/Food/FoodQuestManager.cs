@@ -143,13 +143,13 @@ public class FoodQuestManager : MonoBehaviour, IQuestHintSource
             for (int i = 0; i < answerButtons.Length && i < 9; i++)
                 if (answerButtons[i] != null && answerButtons[i].gameObject.activeInHierarchy &&
                     answerButtons[i].interactable &&
-                    (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i)))
+                    (DemoInput.Down(KeyCode.Alpha1 + i) || DemoInput.Down(KeyCode.Keypad1 + i)))
                 {
                     CheckAnswer(i, currentCorrect);
                     break;
                 }
 
-        if (Input.GetKeyDown(KeyCode.E))
+        if (DemoInput.Down(KeyCode.E))
             HandleInteraction();
     }
 

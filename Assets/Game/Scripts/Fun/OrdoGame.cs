@@ -162,7 +162,7 @@ public class OrdoGame : MonoBehaviour, IModal
             power += powerDir * dt * 1.1f;
             if (power > 1f) { power = 1f; powerDir = -1f; }
             if (power < 0.15f) { power = 0.15f; powerDir = 1f; }
-            if (Input.GetKeyDown(KeyCode.Space) || (Input.GetMouseButtonDown(0) && RectTransformUtility.RectangleContainsScreenPoint(field, Input.mousePosition, null))) Throw(from, aimDir, power);
+            if (DemoInput.Down(KeyCode.Space) || (Input.GetMouseButtonDown(0) && RectTransformUtility.RectangleContainsScreenPoint(field, Input.mousePosition, null))) Throw(from, aimDir, power);
         }
         else if (Time.unscaledTime > aiAt)
         {
@@ -288,6 +288,6 @@ public class OrdoStation : MonoBehaviour
         Vector3 d = player.position - transform.position; d.y = 0f;
         if (d.sqrMagnitude > radius * radius) return;
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("сыграть в ордо с детьми", "play ordo with the kids"));
-        if (Input.GetKeyDown(KeyCode.E)) OrdoGame.Ensure().Open();
+        if (DemoInput.Down(KeyCode.E)) OrdoGame.Ensure().Open();
     }
 }

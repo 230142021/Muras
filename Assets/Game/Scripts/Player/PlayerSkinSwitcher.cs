@@ -33,7 +33,7 @@ public class PlayerSkinSwitcher : MonoBehaviour
 
     private void Update()
     {
-        if (Count > 1 && Input.GetKeyDown(switchKey))
+        if (Count > 1 && DemoInput.Down(switchKey))
         {
             current = (current + 1) % Count;
             PlayerPrefs.SetInt(SaveKey, current);

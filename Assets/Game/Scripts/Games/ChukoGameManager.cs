@@ -155,7 +155,7 @@ public class ChukoGameManager : MonoBehaviour, IQuestHintSource
                 if (IsNear(childNPC))
                 {
                     ShowHint(Key(Loc.T("поговорить с ребёнком", "talk to the child")));
-                    if (Input.GetKeyDown(KeyCode.E)) StartQuest();
+                    if (DemoInput.Down(KeyCode.E)) StartQuest();
                 }
                 break;
 
@@ -163,7 +163,7 @@ public class ChukoGameManager : MonoBehaviour, IQuestHintSource
                 if (IsNear(playPoint))
                 {
                     ShowHint(Key(Loc.T("встать у черты и начать Чүкө атуу", "stand at the line and start Чүкө атуу")));
-                    if (Input.GetKeyDown(KeyCode.E)) StartGame();
+                    if (DemoInput.Down(KeyCode.E)) StartGame();
                 }
                 break;
 
@@ -173,7 +173,7 @@ public class ChukoGameManager : MonoBehaviour, IQuestHintSource
 
             case QuestState.Quiz:
                 for (int i = 0; i < 3; i++)
-                    if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i))
+                    if (DemoInput.Down(KeyCode.Alpha1 + i) || DemoInput.Down(KeyCode.Keypad1 + i))
                     {
                         CheckAnswer(i);
                         break;

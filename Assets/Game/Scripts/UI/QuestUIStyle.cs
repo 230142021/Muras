@@ -319,7 +319,7 @@ public class QuestCardToggle : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(key) && Modal.Free && !TypingInField()) Toggle();
+        if (DemoInput.Down(key) && Modal.Free && !TypingInField()) Toggle();
     }
 
     static bool TypingInField()

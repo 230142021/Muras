@@ -171,6 +171,6 @@ public class HeadphonesClue : MonoBehaviour
         Vector3 d = player.position - transform.position; d.y = 0f;
         if (d.sqrMagnitude > radius * radius) return;
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("заглянуть в гнездо сороки", "look into the magpie's nest"));
-        if (Input.GetKeyDown(KeyCode.E)) HeadphonesQuest.FoundHeadphones();
+        if (DemoInput.Down(KeyCode.E)) HeadphonesQuest.FoundHeadphones();
     }
 }

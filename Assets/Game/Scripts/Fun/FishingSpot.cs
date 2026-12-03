@@ -46,11 +46,11 @@ public class FishingSpot : MonoBehaviour, IModal
             if (d.sqrMagnitude > useDistance * useDistance) return;
             InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("порыбачить", "go fishing") +
                                     (SaveData.Get("fish") > 0 ? "  <color=#C9BFA6>(" + Loc.T("поймано: ", "caught: ") + SaveData.Get("fish") + ")</color>" : ""));
-            if (Input.GetKeyDown(KeyCode.E)) Begin();
+            if (DemoInput.Down(KeyCode.E)) Begin();
             return;
         }
 
-        bool e = Input.GetKeyDown(KeyCode.E);
+        bool e = DemoInput.Down(KeyCode.E);
         switch (state)
         {
             case State.Wait:

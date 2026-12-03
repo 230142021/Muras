@@ -47,7 +47,7 @@ public class EagleHunter : MonoBehaviour
         Vector3 d = player.position - transform.position; d.y = 0f;
         if (d.sqrMagnitude > talkDistance * talkDistance) return;
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("попросить Болота запустить беркута", "ask Bolot to fly the eagle"));
-        if (Input.GetKeyDown(KeyCode.E)) StartCoroutine(Show());
+        if (DemoInput.Down(KeyCode.E)) StartCoroutine(Show());
     }
 
     void Say(int i)

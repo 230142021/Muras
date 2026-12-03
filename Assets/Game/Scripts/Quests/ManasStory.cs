@@ -81,14 +81,14 @@ public class ManasStory : MonoBehaviour, IModal
         {
             if (storyView != null && storyView.activeSelf)
             {
-                if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Next();
-                if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Back();
+                if (DemoInput.Down(KeyCode.Space) || DemoInput.Down(KeyCode.Return) || DemoInput.Down(KeyCode.RightArrow) || DemoInput.Down(KeyCode.D)) Next();
+                if (DemoInput.Down(KeyCode.LeftArrow) || DemoInput.Down(KeyCode.A)) Back();
             }
             else if (quizView != null && quizView.activeSelf && !answered)
             {
-                for (int i = 0; i < 3; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) Answer(i);
+                for (int i = 0; i < 3; i++) if (DemoInput.Down(KeyCode.Alpha1 + i)) Answer(i);
             }
-            else if (quizView != null && quizView.activeSelf && answered && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))) NextQuestion();
+            else if (quizView != null && quizView.activeSelf && answered && (DemoInput.Down(KeyCode.Space) || DemoInput.Down(KeyCode.Return))) NextQuestion();
             return;
         }
 
@@ -96,7 +96,7 @@ public class ManasStory : MonoBehaviour, IModal
         Vector3 d = player.position - transform.position; d.y = 0f;
         if (d.sqrMagnitude > talkDistance * talkDistance) return;
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + (Evening ? Loc.T("послушать «Манас» у костра", "listen to Manas by the fire") : Loc.T("поговорить с манасчы", "talk to the manaschy")));
-        if (!Input.GetKeyDown(KeyCode.E)) return;
+        if (!DemoInput.Down(KeyCode.E)) return;
         if (Evening) Open();
         else
         {

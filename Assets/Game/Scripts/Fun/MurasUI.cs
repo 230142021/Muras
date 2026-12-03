@@ -77,13 +77,15 @@ public static class MurasUI
     {
         var go = Rect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, size);
         var img = go.AddComponent<Image>(); img.color = color;
+        MurasTheme.MaybeCard(img);                     // скруглённая плашка в окнах-«интерфейсах»
         return go;
     }
 
     public static GameObject Overlay(Transform parent, float alpha = 0.62f)
     {
         var go = Rect("Overlay", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        go.AddComponent<Image>().color = new Color(0f, 0f, 0f, alpha);
+        var img = go.AddComponent<Image>(); img.color = new Color(0f, 0f, 0f, alpha);
+        MurasTheme.StyleOverlay(img);                  // виньетка вместо плоского затемнения
         return go;
     }
 
@@ -92,6 +94,7 @@ public static class MurasUI
         var w = Box("Window", parent, Vector2.zero, size, Window);
         var top = Rect("TopLine", w.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -3), new Vector2(0, 6));
         top.AddComponent<Image>().color = Gold;
+        MurasTheme.StyleWindow(w.GetComponent<Image>());   // войлок, орнамент, лента с медальоном
         return w;
     }
 
@@ -104,6 +107,7 @@ public static class MurasUI
         t.alignment = align;
         t.textWrappingMode = TextWrappingModes.Normal;
         t.raycastTarget = false;
+        MurasTheme.StyleText(t);                       // шрифты темы (Bitter / Fira Sans)
         return t;
     }
 
@@ -115,6 +119,7 @@ public static class MurasUI
         b.colors = cb;
         if (action != null) b.onClick.AddListener(action);
         Text(go.transform, label, fontSize, Cream, Vector2.zero, size, FontStyles.Bold);
+        MurasTheme.StyleButton(b);
         return b;
     }
 
@@ -124,6 +129,7 @@ public static class MurasUI
         go.AddComponent<Image>().color = new Color(0.30f, 0.20f, 0.13f);
         var b = go.AddComponent<Button>(); b.onClick.AddListener(action);
         Text(go.transform, "X", 26, Cream, Vector2.zero, new Vector2(44, 44), FontStyles.Bold);
+        MurasTheme.StyleClose(go.GetComponent<Image>());
         return b;
     }
 

@@ -332,10 +332,18 @@ public class QuizWindow : MonoBehaviour, IModal
         for (int k = 0; k < opts.Length; k++)
         {
             int captured = k;
-            var b = MurasUI.Button(body.transform, (k + 1) + ".  " + opts[k], new Vector2(0, 70 - k * 86), new Vector2(940, 74), () => Answer(captured), 23);
+            Sprite badgeSprite = MurasTheme.S("circle");
+            var b = MurasUI.Button(body.transform, badgeSprite != null ? opts[k] : (k + 1) + ".  " + opts[k], new Vector2(0, 70 - k * 86), new Vector2(940, 74), () => Answer(captured), 23);
             var label = b.GetComponentInChildren<TMP_Text>();
             label.alignment = TextAlignmentOptions.MidlineLeft;
-            label.margin = new Vector4(28, 0, 20, 0);
+            label.margin = new Vector4(badgeSprite != null ? 78 : 28, 0, 20, 0);
+            if (badgeSprite != null)
+            {
+                // кружок с номером варианта (клавиши 1–4)
+                var badge = MurasUI.Rect("Badge", b.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(42, 0), new Vector2(42, 42));
+                var bi = badge.AddComponent<Image>(); bi.sprite = badgeSprite; bi.color = new Color(0.24f, 0.16f, 0.09f); bi.raycastTarget = false;
+                MurasUI.Text(badge.transform, (k + 1).ToString(), 22, MurasUI.Gold, new Vector2(0, 1), new Vector2(42, 42), FontStyles.Bold);
+            }
             label.enableAutoSizing = true; label.fontSizeMin = 16; label.fontSizeMax = 23;
             optionButtons.Add(b);
         }
@@ -401,11 +409,11 @@ public class QuizWindow : MonoBehaviour, IModal
     void Update()
     {
         if (!ReferenceEquals(Modal.Current, this)) Modal.Open(this);      // Esc посреди теста не должен «отвязать» окно
-        if (index < 0 && Input.GetKeyDown(KeyCode.Return)) { Begin(); return; }
+        if (index < 0 && DemoInput.Down(KeyCode.Return)) { Begin(); return; }
         if (index >= 0 && index < cfg.items.Count && !locked)
             for (int k = 0; k < 4 && k < optionButtons.Count; k++)
-                if (Input.GetKeyDown(KeyCode.Alpha1 + k) || Input.GetKeyDown(KeyCode.Keypad1 + k)) { Answer(k); return; }
-        if (index >= cfg.items.Count && Input.GetKeyDown(KeyCode.Return)) Close();
+                if (DemoInput.Down(KeyCode.Alpha1 + k) || DemoInput.Down(KeyCode.Keypad1 + k)) { Answer(k); return; }
+        if (index >= cfg.items.Count && DemoInput.Down(KeyCode.Return)) Close();
     }
 
     public void CloseModal()

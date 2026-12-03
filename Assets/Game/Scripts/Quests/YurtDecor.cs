@@ -118,7 +118,7 @@ public class YurtDecorStation : MonoBehaviour, IModal
         Vector3 d = player.position - transform.position; d.y = 0f;
         if (d.sqrMagnitude > radius * radius) return;
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("украсить юрту", "decorate the yurt"));
-        if (!Input.GetKeyDown(KeyCode.E)) return;
+        if (!DemoInput.Down(KeyCode.E)) return;
         if (YurtDecor.Stage == 0)
         {
             SaveData.Set("yd", 1);

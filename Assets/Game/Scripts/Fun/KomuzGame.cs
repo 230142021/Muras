@@ -173,8 +173,8 @@ public class KomuzGame : MonoBehaviour, IModal
         if (!open) return;
         if (menu.activeSelf)
         {
-            if (Input.GetKeyDown(KeyCode.Alpha1)) StartSong(0);
-            else if (Input.GetKeyDown(KeyCode.Alpha2) && KomuzCharts.Songs.Length > 1) StartSong(1);
+            if (DemoInput.Down(KeyCode.Alpha1)) StartSong(0);
+            else if (DemoInput.Down(KeyCode.Alpha2) && KomuzCharts.Songs.Length > 1) StartSong(1);
             return;
         }
         if (!playing) return;
@@ -198,7 +198,7 @@ public class KomuzGame : MonoBehaviour, IModal
         }
         // нажатия
         for (int l = 0; l < 3; l++)
-            if (Input.GetKeyDown(Keys[l][0]) || Input.GetKeyDown(Keys[l][1])) Press(l, t);
+            if (DemoInput.Down(Keys[l][0]) || DemoInput.Down(Keys[l][1])) Press(l, t);
 
         for (int l = 0; l < 3; l++)
         {

@@ -31,6 +31,6 @@ public class ShopTrader : MonoBehaviour
 
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " +
                                 Loc.T("базар: потратить опыт (" + ShopCatalog.Balance + " XP)", "bazaar: spend XP (" + ShopCatalog.Balance + " XP)"));
-        if (Input.GetKeyDown(KeyCode.E)) VillageShop.Instance.Open(true);
+        if (DemoInput.Down(KeyCode.E)) VillageShop.Instance.Open(true);
     }
 }

@@ -167,7 +167,7 @@ public class KokBoruGame : MonoBehaviour
                         if (Flat(riders[i].position - ulak.position) < 2.1f) { Take(i); break; }
 
                 // игрок вырывает улак у соперника — E
-                if (carrier > 0 && Input.GetKeyDown(KeyCode.E) && Flat(riders[0].position - riders[carrier].position) < 2.6f)
+                if (carrier > 0 && DemoInput.Down(KeyCode.E) && Flat(riders[0].position - riders[carrier].position) < 2.6f)
                 {
                     if (Random.value < 0.7f) { Take(0); MurasToast.Push("Тартып алдың!", Loc.T("Ты вырвал улак!", "You snatched the ulak!"), MurasUI.Green, null); }
                     else MurasUI.Play("komuz_miss", 0.8f);
@@ -189,7 +189,7 @@ public class KokBoruGame : MonoBehaviour
             }
 
             if (Time.time > endTime) Finish();
-            if (Input.GetKeyDown(KeyCode.Q)) End(false);
+            if (DemoInput.Down(KeyCode.Q)) End(false);
             if (Flat(riders[0].position - center) > 75f) End(false);
         }
 
@@ -380,7 +380,7 @@ public class KokBoruStarter : MonoBehaviour
         Vector3 d = player.position - transform.position; d.y = 0f;
         if (d.sqrMagnitude > radius * radius) return;
         InteractionHint.Request("<b><color=#E8B04A>E</color></b>  —  " + Loc.T("сыграть в көк бөрү (улак тартыш)", "play kök böru (ulak tartysh)"));
-        if (Input.GetKeyDown(KeyCode.E)) Play();
+        if (DemoInput.Down(KeyCode.E)) Play();
     }
 
     public void Play() => KokBoruGame.Ensure().Begin(transform.position, transform.TransformDirection(axis), ulak != null ? ulak : transform);

@@ -46,9 +46,9 @@ public class RaceMenu : MonoBehaviour, IModal
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Alpha1)) Go(0);
-        else if (Input.GetKeyDown(KeyCode.Alpha2)) Go(1);
-        else if (Input.GetKeyDown(KeyCode.Alpha3)) Go(2);
+        if (DemoInput.Down(KeyCode.Alpha1)) Go(0);
+        else if (DemoInput.Down(KeyCode.Alpha2)) Go(1);
+        else if (DemoInput.Down(KeyCode.Alpha3)) Go(2);
     }
 
     void Go(int d)
