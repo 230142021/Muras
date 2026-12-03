@@ -62,6 +62,8 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
+        if (fromMenu) { if (Input.GetKeyDown(KeyCode.Escape)) BackFromSettings(); return; }
+        if (VillageMenu.Active) return;          // главное меню на сцене села — паузы нет
         if (!DemoInput.Down(KeyCode.Escape)) return;
         if (AccountWindow.CloseIfOpen() || LeaderboardWindow.CloseIfOpen()) return;   // окна облака поверх паузы
         if (!IsPaused)
@@ -81,6 +83,7 @@ public class PauseMenu : MonoBehaviour
     {
         Loc.Changed -= Rebuild;
         if (IsPaused) { IsPaused = false; Time.timeScale = 1f; AudioListener.pause = false; }
+        fromMenu = false;
     }
 
     public void SetPaused(bool paused)
@@ -95,6 +98,24 @@ public class PauseMenu : MonoBehaviour
 
     void ShowMain() { mainWindow.SetActive(true); settingsWindow.SetActive(false); }
     void ShowSettings() { mainWindow.SetActive(false); settingsWindow.SetActive(true); }
+
+    // настройки, открытые из главного меню села: «Назад» и Esc сразу возвращают в меню
+    static bool fromMenu;
+
+    public static void OpenSettingsFromMenu()
+    {
+        var pm = FindAnyObjectByType<PauseMenu>();
+        if (pm == null || pm.root == null) return;
+        fromMenu = true;
+        pm.SetPaused(true);
+        pm.ShowSettings();
+    }
+
+    void BackFromSettings()
+    {
+        if (fromMenu) { fromMenu = false; SetPaused(false); }
+        else ShowMain();
+    }
 
     void ToMenu()
     {
@@ -155,7 +176,7 @@ public class PauseMenu : MonoBehaviour
         panel.sensitivitySlider = SliderRow(settingsWindow.transform, Loc.T("Чычкан  ·  Мышь", "Чычкан  ·  Mouse"), new Vector2(0, 70), out panel.sensitivityValue);
         QualityRow(settingsWindow.transform, new Vector2(0, -10), panel);
         LanguageRow(settingsWindow.transform, new Vector2(0, -90), panel);
-        Button(settingsWindow.transform, "Артка", Loc.T("Назад", "Back"), new Vector2(0, -215), ShowMain);
+        Button(settingsWindow.transform, "Артка", Loc.T("Назад", "Back"), new Vector2(0, -215), BackFromSettings);
 
         settingsWindow.SetActive(false);
         root.SetActive(false);

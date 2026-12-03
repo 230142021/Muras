@@ -29,7 +29,7 @@ public class QuestArrow : MonoBehaviour
 
     private void LateUpdate()
     {
-        bool visible = target != null;
+        bool visible = target != null && !VillageMenu.Active;   // в главном меню стрелок нет
         foreach (Renderer r in renderers)
             if (r != null && r.enabled != visible) r.enabled = visible;
 

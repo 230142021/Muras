@@ -8,6 +8,8 @@ using UnityEngine;
 public static class DemoInput
 {
     public static bool Active;
+    /// <summary>Ввод игрока выключен (открыто главное меню на сцене села).</summary>
+    public static bool Block;
     public static Vector2 Move;          // как оси Horizontal / Vertical
     public static bool Run;              // как зажатый Shift
 
@@ -15,6 +17,7 @@ public static class DemoInput
 
     public static float Axis(string axis)
     {
+        if (Block) return 0f;
         if (!Active) return Input.GetAxisRaw(axis);
         if (axis == "Horizontal") return Move.x;
         if (axis == "Vertical") return Move.y;
@@ -23,6 +26,7 @@ public static class DemoInput
 
     public static bool Key(KeyCode k)
     {
+        if (Block) return false;
         if (Active && Run && (k == KeyCode.LeftShift || k == KeyCode.RightShift)) return true;
         return Input.GetKey(k);
     }
@@ -30,6 +34,7 @@ public static class DemoInput
     /// <summary>Нажатие срабатывает в следующем кадре (как настоящее GetKeyDown).</summary>
     public static bool Down(KeyCode k)
     {
+        if (Block) return false;
         if (Active && pressed.TryGetValue(k, out int f) && Time.frameCount == f + 1) return true;
         return Input.GetKeyDown(k);
     }
@@ -39,7 +44,7 @@ public static class DemoInput
     public static void Reset() { Active = false; Move = Vector2.zero; Run = false; pressed.Clear(); }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => Reset();
+    static void ResetStatics() { Reset(); Block = false; }
 }
 
 /// <summary>Пустой объект, на котором крутятся корутины записи обзора.</summary>

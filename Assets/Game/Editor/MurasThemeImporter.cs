@@ -17,6 +17,7 @@ public class MurasThemeImporter : AssetPostprocessor
             case "button":
             case "button_rim": return new Vector4(32, 32, 32, 32);
             case "card": return new Vector4(28, 28, 28, 28);
+            case "plate": return new Vector4(40, 40, 40, 40);
             default: return Vector4.zero;
         }
     }

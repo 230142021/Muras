@@ -12,6 +12,9 @@ public class MainMenuController : MonoBehaviour
 {
     public string gameScene = "Village";
 
+    /// <summary>Главное меню на живой сцене села (VillageMenu): эта сцена только показывает экран загрузки.</summary>
+    public static bool LiveVillageMenu = true;
+
     [Header("Кнопки")]
     public Button continueButton;
     public TMP_Text continueInfo;
@@ -70,6 +73,7 @@ public class MainMenuController : MonoBehaviour
         RefreshContinue();
         Loc.Changed += RefreshContinue;
 
+        if (LiveVillageMenu) { StartCoroutine(LiveBoot()); return; }
         if (fade != null) StartCoroutine(Fade(fade, 1f, 0f, 0.8f, true));
     }
 
@@ -181,6 +185,37 @@ public class MainMenuController : MonoBehaviour
             if (loadingBar != null) loadingBar.fillAmount = shown;
             yield return null;
         }
+        op.allowSceneActivation = true;
+    }
+
+    /// <summary>Сразу грузим село, а меню откроется уже на нём (VillageMenu).</summary>
+    IEnumerator LiveBoot()
+    {
+        busy = true;
+        GameManager.LaunchedFromMenu = true;
+        VillageMenu.Pending = true;
+        MenuMusic.FadeOutAll(0.3f);
+        if (loading != null)
+        {
+            loading.gameObject.SetActive(true);
+            loading.alpha = 1f;
+            if (loadingTip != null) { int i = Random.Range(0, Tips.Length); loadingTip.text = Loc.IsEnglish ? TipsEn[i] : Tips[i]; }
+            if (loadingBar != null) loadingBar.fillAmount = 0f;
+        }
+        if (fade != null) { fade.gameObject.SetActive(true); fade.alpha = 1f; StartCoroutine(Fade(fade, 1f, 0f, 0.4f, true)); }
+
+        AsyncOperation op = SceneManager.LoadSceneAsync(gameScene);
+        op.allowSceneActivation = false;
+        float shown = 0f;
+        float minTime = Time.unscaledTime + 1.6f;
+        while (op.progress < 0.9f || Time.unscaledTime < minTime || shown < 0.99f)
+        {
+            float real = Mathf.Clamp01(op.progress / 0.9f);
+            shown = Mathf.MoveTowards(shown, real, Time.unscaledDeltaTime * 1.2f);
+            if (loadingBar != null) loadingBar.fillAmount = shown;
+            yield return null;
+        }
+        if (fade != null) yield return Fade(fade, 0f, 1f, 0.3f, false);   // в чёрное — меню села проявится само
         op.allowSceneActivation = true;
     }
 

@@ -24,6 +24,7 @@ public class WorldWatcher : MonoBehaviour
 
     void Update()
     {
+        if (VillageMenu.Active) { if (startAt >= 0f) startAt = Time.time; return; }   // в главном меню подарков нет
         if (startAt >= 0f && Time.time - startAt > 4f)
         {
             startAt = -1f;

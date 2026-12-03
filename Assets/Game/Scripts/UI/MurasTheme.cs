@@ -25,6 +25,10 @@ public static class MurasTheme
     static Material headingMat;
     static bool fontsTried;
 
+    public static TMP_FontAsset HeadingFont { get { if (Enabled) LoadFonts(); return heading; } }
+    public static TMP_FontAsset BodyFont { get { if (Enabled) LoadFonts(); return body; } }
+    public static TMP_FontAsset BodyBoldFont { get { if (Enabled) LoadFonts(); return bodyBold; } }
+
     // окна, где обычные прямоугольники (карточки слов, ячейки, плашки) можно скруглять;
     // в мини-играх (поле ордо, ноты комуза, плитки шырдака) — нельзя, там форма важна
     static readonly string[] CardCanvases = { "Journal", "Inventory", "Quiz", "Tutorial", "Toast", "Account", "Leaderboard", "Pause",

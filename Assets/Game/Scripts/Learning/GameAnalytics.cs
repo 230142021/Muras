@@ -56,6 +56,11 @@ public class GameAnalytics : MonoBehaviour
     {
         // даём сцене загрузиться и приветствию появиться
         yield return new WaitForSecondsRealtime(1.5f);
+        if (VillageMenu.Active)
+        {
+            while (VillageMenu.Active) yield return new WaitForSecondsRealtime(0.5f);   // ждём, пока игрок выйдет из главного меню
+            yield return new WaitForSecondsRealtime(1.2f);
+        }
         if (!KnowledgeTest.AutoRun) yield break;
         if (!KnowledgeTest.PreDone)
         {
