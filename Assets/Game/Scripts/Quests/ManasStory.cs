@@ -73,6 +73,16 @@ public class ManasStory : MonoBehaviour, IModal
 
     void OnDestroy() { Loc.Changed -= Rebuild; if (open) { Modal.Close(this); if (!PauseMenu.IsPaused) Time.timeScale = 1f; } }
 
+    // для дневника (MurasNotebook → «Манас»)
+    public static int PageCount => Pages.Length;
+    public static int HeardCount => SaveData.Get("manas_done") == 1 ? Pages.Length
+        : (Vocab.Known("manaschy") ? Mathf.Clamp(SaveData.Get("manas_page") + 1, 0, Pages.Length) : 0);
+    public static void GetPage(int i, out string img, out string title, out string text, out string ky, out string kyTr)
+    {
+        var p = Pages[Mathf.Clamp(i, 0, Pages.Length - 1)];
+        img = p.img; title = Loc.T(p.titleRu, p.titleEn); text = Loc.T(p.textRu, p.textEn); ky = p.ky; kyTr = Loc.T(p.kyRu, p.kyEn);
+    }
+
     public static bool Evening => DayNightCycle.Hour >= 18f || DayNightCycle.Hour < 5f;
 
     void Update()

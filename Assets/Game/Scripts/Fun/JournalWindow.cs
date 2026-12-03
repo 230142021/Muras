@@ -50,13 +50,12 @@ public class JournalWindow : MonoBehaviour, IModal
 
     void Update()
     {
-        if (!DemoInput.Down(key)) return;
-        if (open) Close();
-        else if (Modal.Free) Open();
+        // J теперь открывает дневник путника (MurasNotebook → Сөздүк)
     }
 
     public void Open()
     {
+        if (MurasNotebook.Instance != null) { MurasNotebook.Open(MurasNotebook.Tab.Words); return; }
         open = true;
         Modal.Open(this);
         root.SetActive(true);

@@ -52,16 +52,13 @@ public class InventoryWindow : MonoBehaviour, IModal
             float left = PlayerBuff.SecondsLeft;
             buffHud.text = left > 0.5f ? Loc.T("Бодрость: ", "Energy: ") + "<b>" + PlayerBuff.Source + "</b>  " + Mathf.CeilToInt(left) + Loc.T(" с", " s") : "";
         }
-        if (DemoInput.Down(KeyCode.I) || DemoInput.Down(KeyCode.Tab))
-        {
-            if (open) Close();
-            else if (Modal.Free) Open(false);
-        }
+        // I / Tab теперь открывают дневник путника (MurasNotebook)
     }
 
     /// <summary>sell = true — открыто у торговца, можно продавать.</summary>
     public void Open(bool sell)
     {
+        if (MurasNotebook.Instance != null) { MurasNotebook.Open(MurasNotebook.Tab.Bag, sell); return; }
         sellMode = sell || ShopTrader.PlayerNear;
         open = true; Modal.Open(this);
         root.SetActive(true);

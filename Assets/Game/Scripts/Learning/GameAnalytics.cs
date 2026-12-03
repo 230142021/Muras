@@ -76,7 +76,7 @@ public class GameAnalytics : MonoBehaviour
     {
         { "KomuzGame", "komuz" }, { "ShyrdakPuzzle", "shyrdak" }, { "OrdoGame", "ordo" }, { "CookingGame", "cooking" },
         { "FishingSpot", "fishing" }, { "ManasStory", "manas" }, { "YurtDecorStation", "yurt_decor" }, { "JournalWindow", "dictionary" },
-        { "InventoryWindow", "inventory" }, { "RaceMenu", "race_menu" },
+        { "InventoryWindow", "inventory" }, { "MurasNotebook", "notebook" }, { "RaceMenu", "race_menu" },
     };
 
     public static string CurrentActivity()
