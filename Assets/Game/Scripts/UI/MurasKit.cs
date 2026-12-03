@@ -41,6 +41,19 @@ public static class MurasKit
         return t;
     }
 
+    /// <summary>Шрифт сразу, а если шрифты ещё не загружены — чуть позже через очередь.</summary>
+    public static void SetFont(TMP_Text t, Font f)
+    {
+        if (t == null) return;
+        if (ApplyFont(t, f)) return;
+        var cv = t.GetComponentInParent<Canvas>();
+        if (cv == null) return;
+        var root = cv.rootCanvas.gameObject;
+        var q = root.GetComponent<MurasFontQueue>();
+        if (q == null) q = root.AddComponent<MurasFontQueue>();
+        q.Add(t, f);
+    }
+
     public static bool ApplyFont(TMP_Text t, Font font)
     {
         var head = MurasTheme.HeadingFont; var body = MurasTheme.BodyFont;

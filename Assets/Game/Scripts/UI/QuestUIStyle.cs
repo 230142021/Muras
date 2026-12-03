@@ -90,7 +90,10 @@ public static class QuestUIStyle
 
     // ------------------------------------------------------------------ окна с ответами
 
-    const float BustCenter = 290f, ContentX = 590f;
+    const float BustCenter = 300f, BubbleLeft = 560f;
+    static readonly Color Milk = new Color32(250, 246, 238, 250);
+    static readonly Color Ink = new Color32(44, 34, 30, 255);
+    static readonly Color PaperDark = new Color32(232, 219, 194, 255);
 
     static void Answer(Transform panel, string bust, string npcName, string role)
     {
@@ -99,13 +102,26 @@ public static class QuestUIStyle
         RectTransform pr = R(panel);
         pr.anchorMin = new Vector2(0f, 0f); pr.anchorMax = new Vector2(1f, 0f); pr.pivot = new Vector2(0.5f, 0f);
         pr.offsetMin = Vector2.zero; pr.offsetMax = Vector2.zero;
-        pr.anchoredPosition = new Vector2(0f, 22f); pr.sizeDelta = new Vector2(0f, 330f);
+        pr.anchoredPosition = new Vector2(0f, 26f); pr.sizeDelta = new Vector2(0f, 372f);
 
-        if (go.TryGetComponent(out Image bg)) { bg.sprite = Load("MURAS/Dialog/strip"); bg.type = Image.Type.Simple; bg.color = Dark; }
+        if (go.TryGetComponent(out Image bg)) { bg.sprite = null; bg.color = new Color(0, 0, 0, 0); }
         NoFrame(go);
-        Line(panel, "TopLine", new Vector2(0.08f, 1f), new Vector2(0.92f, 1f), 0f).transform.SetAsFirstSibling();
 
-        // NPC в полроста
+        // облачко (как в Animal Crossing): тень, кремовая плашка, хвостик к портрету
+        var shadow = MurasKit.Img("BubbleShadow", panel, MurasTheme.S("shadow"), new Color(0, 0, 0, 0.35f));
+        shadow.type = Image.Type.Sliced;
+        RectTransform srt = shadow.rectTransform; srt.anchorMin = Vector2.zero; srt.anchorMax = Vector2.one;
+        srt.offsetMin = new Vector2(BubbleLeft - 34f, -44f); srt.offsetMax = new Vector2(-120f + 34f, 26f);
+        var bubble = MurasKit.Img("Bubble", panel, MurasTheme.S("plate"), Milk);
+        bubble.type = Image.Type.Sliced;
+        RectTransform brt = bubble.rectTransform; brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one;
+        brt.offsetMin = new Vector2(BubbleLeft, 0f); brt.offsetMax = new Vector2(-120f, 0f);
+        var tail = MurasKit.Img("Tail", bubble.transform, MurasTheme.S("bubble_tail"), Milk);
+        Place(tail.transform, new Vector2(0f, 0f), new Vector2(1f, 0.5f), new Vector2(4f, 220f), new Vector2(30f, 46f));
+        shadow.transform.SetAsFirstSibling();
+        bubble.transform.SetSiblingIndex(1);
+
+        // NPC в полроста — слева, крупно (как в Hades)
         Image portrait = panel.Find("Portrait")?.GetComponent<Image>();
         if (portrait == null)
         {
@@ -117,88 +133,152 @@ public static class QuestUIStyle
         portrait.preserveAspect = true; portrait.raycastTarget = false; portrait.color = Color.white;
         NoFrame(portrait.gameObject);
         foreach (Transform c in portrait.transform) c.gameObject.SetActive(false);
-        Place(portrait.transform, new Vector2(0f, 0f), new Vector2(0.5f, 0f), new Vector2(BustCenter, 0f), new Vector2(480f, 640f));
+        Place(portrait.transform, new Vector2(0f, 0f), new Vector2(0.5f, 0f), new Vector2(BustCenter, -26f), new Vector2(540f, 720f));
         if (portrait.GetComponent<BustMotion>() == null) portrait.gameObject.AddComponent<BustMotion>();
+        if (portrait.GetComponent<BustEmote>() == null) portrait.gameObject.AddComponent<BustEmote>();
+        portrait.transform.SetAsFirstSibling();
 
-        // табличка с именем
+        // табличка с именем — цветная, чуть наклонена, на краю облачка
         Transform tag = panel.Find("NameTag");
         TMP_Text nameText = null;
         if (tag == null)
         {
             tag = new GameObject("NameTag", typeof(RectTransform), typeof(Image)).transform;
-            tag.SetParent(panel, false);
             nameText = new GameObject("Name", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
             nameText.transform.SetParent(tag, false);
-            TMP_Text any = panel.GetComponentInChildren<TMP_Text>(true);
-            if (any != null) nameText.font = any.font;
             nameText.text = npcName;
         }
         else nameText = tag.GetComponentInChildren<TMP_Text>(true);
-        if (tag.TryGetComponent(out Image ti)) { ti.sprite = Load("MURAS/Dialog/nametag"); ti.type = Image.Type.Simple; ti.color = Color.white; ti.raycastTarget = false; }
+        tag.SetParent(bubble.transform, false);
+        string shownName = nameText != null && !string.IsNullOrEmpty(nameText.text) ? nameText.text : npcName;
+        if (tag.TryGetComponent(out Image ti)) { ti.sprite = MurasTheme.S("plate"); ti.type = Image.Type.Sliced; ti.color = SpeechPanel.TagColor(shownName); ti.raycastTarget = false; }
         NoFrame(tag.gameObject);
-        Place(tag, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(ContentX - 30f, 2f), new Vector2(250f, 54f));
+        Place(tag, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(34f, 4f), new Vector2(220f, 54f));
+        tag.localRotation = Quaternion.Euler(0, 0, 2.5f);
         if (nameText != null)
         {
             RectTransform nr = nameText.rectTransform;
-            nr.anchorMin = Vector2.zero; nr.anchorMax = Vector2.one; nr.offsetMin = new Vector2(22f, 0f); nr.offsetMax = new Vector2(-14f, 0f);
-            nameText.fontSize = 28; nameText.fontStyle = FontStyles.Bold; nameText.color = Color.white;
+            nr.anchorMin = Vector2.zero; nr.anchorMax = Vector2.one; nr.offsetMin = new Vector2(20f, 0f); nr.offsetMax = new Vector2(-20f, 0f);
+            nameText.fontSize = 30; nameText.fontStyle = FontStyles.Normal; nameText.color = new Color32(250, 244, 232, 255);
             nameText.alignment = TextAlignmentOptions.Center; nameText.enableAutoSizing = false; nameText.characterSpacing = 0f;
+            MurasKit.SetFont(nameText, MurasKit.Font.Head);
+            float w = Mathf.Max(180f, nameText.GetPreferredValues(shownName).x + 48f);
+            R(tag).sizeDelta = new Vector2(w, 54f);
         }
 
-        // роль (у Айбека — своя строка, у викторин — заголовок «СУРОО · ВОПРОС»)
+        // роль / заголовок — справа вверху облачка
         Transform roleT = panel.Find("NPCRoleText");
         if (roleT != null && roleT.TryGetComponent(out TMP_Text rt)) rt.text = Loc.T("друг · гид", "friend · guide");
         Transform header = panel.Find("QuizHeader");
         foreach (Transform t in new[] { roleT, header })
         {
             if (t == null) continue;
-            Place(t, new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(ContentX + 248f, 6f), new Vector2(520f, 30f));
-            Style(t, 19, Gold, FontStyles.Italic, TextAlignmentOptions.BottomLeft);
+            t.SetParent(bubble.transform, false);
+            Place(t, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-76f, -16f), new Vector2(520f, 28f));
+            Style(t, 19, new Color(Ink.r, Ink.g, Ink.b, 0.55f), FontStyles.Italic, TextAlignmentOptions.TopRight);
+            if (t.TryGetComponent(out TMP_Text tt)) MurasKit.SetFont(tt, MurasKit.Font.Body);
         }
 
-        // вопрос и перевод
+        // вопрос (кыргызские слова подсвечиваются) и перевод
         Transform q = panel.Find("QuestionText") ?? panel.Find("QuizQuestion");
-        Place(q, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(ContentX, -40f), new Vector2(1060f, 48f));
-        Style(q, 34, Cream, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+        if (q != null)
+        {
+            q.SetParent(bubble.transform, false);
+            Place(q, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(50f, -44f), new Vector2(1040f, 48f));
+            Style(q, 34, Ink, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
+            if (q.TryGetComponent(out TMP_Text qt)) { MurasKit.SetFont(qt, MurasKit.Font.Head); qt.richText = true; }
+            if (q.GetComponent<KyrgyzHighlight>() == null) q.gameObject.AddComponent<KyrgyzHighlight>();
+        }
         Transform tr = panel.Find("TranslationText");
-        Place(tr, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(ContentX, -88f), new Vector2(1060f, 30f));
-        Style(tr, 22, Muted, FontStyles.Italic, TextAlignmentOptions.MidlineLeft);
-        if (tr == null && q != null) { R(q).sizeDelta = new Vector2(1060f, 76f); if (q.TryGetComponent(out TMP_Text qt)) qt.alignment = TextAlignmentOptions.TopLeft; }
+        if (tr != null)
+        {
+            tr.SetParent(bubble.transform, false);
+            Place(tr, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(50f, -92f), new Vector2(1040f, 30f));
+            Style(tr, 22, new Color(Ink.r, Ink.g, Ink.b, 0.6f), FontStyles.Italic, TextAlignmentOptions.MidlineLeft);
+            if (tr.TryGetComponent(out TMP_Text trt)) MurasKit.SetFont(trt, MurasKit.Font.Body);
+        }
+        else if (q != null) { R(q).sizeDelta = new Vector2(1040f, 76f); if (q.TryGetComponent(out TMP_Text qt2)) qt2.alignment = TextAlignmentOptions.TopLeft; }
 
         Transform div = panel.Find("Divider");
         if (div != null) div.gameObject.SetActive(false);
 
-        // варианты ответа — строки с золотым номером
-        Sprite row = Load("MURAS/Dialog/row");
+        // варианты ответа — бумажные плашки с круглым номером
         int i = 0;
-        foreach (Transform c in panel)
+        var slots = new System.Collections.Generic.List<Transform>();
+        foreach (Transform c in panel) if (c.name.StartsWith("AnswerSlot") || c.name.StartsWith("QuizAnswer")) slots.Add(c);
+        foreach (Transform c in slots)
         {
-            if (!c.name.StartsWith("AnswerSlot") && !c.name.StartsWith("QuizAnswer")) continue;
-            Place(c, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(ContentX, -124f - i * 52f), new Vector2(860f, 46f));
-            if (c.TryGetComponent(out Image ri)) { ri.sprite = row; ri.type = Image.Type.Simple; ri.color = Color.white; }
+            c.SetParent(bubble.transform, false);
+            Place(c, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(50f, -134f - i * 56f), new Vector2(840f, 48f));
+            if (c.TryGetComponent(out Image ri)) { ri.sprite = MurasTheme.S("plate"); ri.type = Image.Type.Sliced; ri.color = PaperDark; }
             NoFrame(c.gameObject);
-            Style(c.Find("Number"), 24, Gold, FontStyles.Bold);
+            Transform acc = c.Find("Accent");
+            if (acc != null && acc.TryGetComponent(out Image ai))
+            {
+                ai.sprite = MurasTheme.S("circle"); ai.type = Image.Type.Simple;
+                Place(acc, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(36f, 36f));
+            }
+            Transform num = c.Find("Number");
+            if (num != null)
+            {
+                Place(num, new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(26f, 0f), new Vector2(36f, 36f));
+                Style(num, 22, new Color32(250, 244, 232, 255), FontStyles.Bold, TextAlignmentOptions.Center);
+                if (num.TryGetComponent(out TMP_Text nt)) MurasKit.SetFont(nt, MurasKit.Font.Head);
+            }
             foreach (TMP_Text lbl in c.GetComponentsInChildren<TMP_Text>(true))
-                if (lbl.name != "Number") { lbl.fontSize = 25; lbl.color = Cream; }
+            {
+                if (lbl.name == "Number") continue;
+                lbl.fontSize = 25; lbl.color = Ink; lbl.richText = true;
+                MurasKit.SetFont(lbl, MurasKit.Font.Body);
+                if (lbl.GetComponent<KyrgyzHighlight>() == null) lbl.gameObject.AddComponent<KyrgyzHighlight>();
+            }
+            foreach (Image im in c.GetComponentsInChildren<Image>(true))
+            {
+                if (im.transform == c || im.name == "Accent") continue;
+                if (im.GetComponent<TMP_Text>() == null) { im.sprite = MurasTheme.S("plate"); im.type = Image.Type.Sliced; im.color = PaperDark; }
+            }
+            foreach (Button b in c.GetComponentsInChildren<Button>(true))
+            {
+                var cols = b.colors; cols.normalColor = Color.white; cols.selectedColor = Color.white; cols.disabledColor = new Color(1f, 1f, 1f, 0.6f); cols.highlightedColor = new Color(1.06f, 1.03f, 0.95f); cols.pressedColor = new Color(0.9f, 0.86f, 0.8f); b.colors = cols;
+            }
             i++;
         }
 
-        // ответ «правильно / нет», подсказки и крестик
+        // «правильно / нет», подсказки и крестик
         Transform fb = panel.Find("FeedbackText") ?? panel.Find("QuizFeedback");
-        Place(fb, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(ContentX, -282f), new Vector2(640f, 36f));
-        if (fb != null && fb.TryGetComponent(out TMP_Text ft)) { ft.fontSize = 21; ft.alignment = TextAlignmentOptions.MidlineLeft; }
+        if (fb != null)
+        {
+            fb.SetParent(bubble.transform, false);
+            Place(fb, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(910f, 40f), new Vector2(220f, 140f));
+            if (fb.TryGetComponent(out TMP_Text ft))
+            {
+                ft.color = Ink; ft.fontSize = 21; ft.alignment = TextAlignmentOptions.BottomLeft; ft.textWrappingMode = TextWrappingModes.Normal;
+                MurasKit.SetFont(ft, MurasKit.Font.Bold);
+                ft.rectTransform.anchorMin = new Vector2(0f, 0f); ft.rectTransform.anchorMax = new Vector2(1f, 0f);
+                ft.rectTransform.pivot = new Vector2(0f, 0f);
+                ft.rectTransform.offsetMin = new Vector2(910f, 40f); ft.rectTransform.offsetMax = new Vector2(-40f, 180f);
+            }
+            if (fb.GetComponent<AnswerReaction>() == null) fb.gameObject.AddComponent<AnswerReaction>().bust = portrait.GetComponent<BustEmote>();
+        }
         foreach (string n in new[] { "CloseHint", "QuizKeys" })
         {
             Transform h = panel.Find(n);
-            Place(h, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-190f, 16f), new Vector2(460f, 28f));
-            Style(h, 17, Muted, FontStyles.Normal, TextAlignmentOptions.BottomRight);
+            if (h == null) continue;
+            h.SetParent(bubble.transform, false);
+            Place(h, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 12f), new Vector2(560f, 26f));
+            Style(h, 16, new Color(Ink.r, Ink.g, Ink.b, 0.45f), FontStyles.Normal, TextAlignmentOptions.BottomRight);
+            if (h.TryGetComponent(out TMP_Text htx)) MurasKit.SetFont(htx, MurasKit.Font.Body);
         }
         Transform close = panel.Find("CloseButton");
-        Place(close, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-150f, -14f), new Vector2(44f, 44f));
-
-        portrait.transform.SetAsLastSibling();
+        if (close != null)
+        {
+            close.SetParent(bubble.transform, false);
+            Place(close, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-14f, -12f), new Vector2(44f, 44f));
+            if (close.TryGetComponent(out Image ci)) { ci.sprite = MurasTheme.S("circle"); ci.color = PaperDark; }
+            foreach (var t in close.GetComponentsInChildren<TMP_Text>(true)) t.color = Ink;
+            close.SetAsLastSibling();
+        }
         tag.SetAsLastSibling();
-        if (close != null) close.SetAsLastSibling();
     }
 
     // ------------------------------------------------------------------ баннер «квест выполнен»
@@ -263,23 +343,44 @@ public class BustMotion : MonoBehaviour
 {
     private RectTransform rt;
     private Image img;
+    private BustEmote emote;
     private Vector2 home;
     private float t, appear;
 
-    void Awake() { rt = (RectTransform)transform; img = GetComponent<Image>(); home = rt.anchoredPosition; }
+    void Awake() { rt = (RectTransform)transform; img = GetComponent<Image>(); home = rt.anchoredPosition; emote = GetComponent<BustEmote>(); }
 
     void OnEnable() { appear = 0f; t = 0f; }
 
     void Update()
     {
         if (rt == null) return;
+        if (emote == null) emote = GetComponent<BustEmote>();
         t += Time.unscaledDeltaTime;
         appear = Mathf.MoveTowards(appear, 1f, Time.unscaledDeltaTime * 5f);
         float ease = 1f - (1f - appear) * (1f - appear);
         float breathe = Mathf.Sin(t * 2f);
-        rt.anchoredPosition = home + new Vector2(-(1f - ease) * 60f, breathe * 1.5f);
+        Vector2 em = emote != null ? emote.Offset : Vector2.zero;
+        rt.anchoredPosition = home + new Vector2(-(1f - ease) * 70f + em.x, breathe * 1.5f + em.y);
         rt.localScale = Vector3.one * (1f + breathe * 0.006f);
         if (img != null) { Color c = img.color; c.a = ease; img.color = c; }
+    }
+}
+
+/// <summary>Следит за строкой «правильно / нет» в викторине и показывает эмоцию портрета.</summary>
+public class AnswerReaction : MonoBehaviour
+{
+    public BustEmote bust;
+    TMP_Text t;
+    string last;
+    void Awake() => t = GetComponent<TMP_Text>();
+    void LateUpdate()
+    {
+        if (t == null || t.text == last) return;
+        last = t.text;
+        if (bust == null || string.IsNullOrEmpty(last)) return;
+        string l = last.ToLowerInvariant();
+        if (l.Contains("туура эмес") || l.Contains("wrong") || l.Contains("неправильно")) bust.Play(BustEmote.Kind.Dots);
+        else if (l.Contains("туура") || l.Contains("correct") || l.Contains("правильно")) bust.Play(BustEmote.Kind.Heart);
     }
 }
 

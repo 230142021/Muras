@@ -4,12 +4,12 @@ using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
-/// Панель реплик NPC (новый стиль): тёмная полоса внизу экрана, NPC в полроста слева или справа,
-/// косая табличка с именем и текст, который печатается по буквам под «болтовню» персонажа.
-/// Квесты пишут в текст как раньше: «Аксакал: ...», «Эже: ...», «Бала: ...» —
-/// панель сама узнаёт, кто говорит, по началу фразы.
-/// Когда в разговоре сменяется собеседник, второй встаёт с другой стороны.
-/// Картинки NPC — Resources/MURAS/Busts/*.png, оформление — Resources/MURAS/Dialog/*.png.
+/// Панель реплик NPC (стиль Animal Crossing + Hades): крупный портрет в полроста слева,
+/// кремовое «облачко» с хвостиком, цветная табличка с именем и текст, который печатается по буквам.
+/// Кыргызские слова подсвечиваются (KyrgyzText): терракотовые — из словаря, с подсказкой-переводом при наведении.
+/// Портрет «живёт»: покачивается, пока говорит, и показывает эмоции (сердечко, «?», «!», «…»).
+/// Квесты пишут в текст как раньше: «Аксакал: ...», «Эже: ...» — панель сама узнаёт, кто говорит.
+/// Картинки NPC — Resources/MURAS/Busts/*.png.
 /// </summary>
 public class SpeechPanel : MonoBehaviour
 {
@@ -27,24 +27,19 @@ public class SpeechPanel : MonoBehaviour
     }
 
     public TMP_Text text;
-    public Image portrait;            // теперь это NPC в полроста
+    public Image portrait;            // NPC в полроста
     public GameObject nameTag;
     public TMP_Text nameText;
     public TMP_Text roleText;
     public float charactersPerSecond = 45f;
-    public float textLeftWithPortrait = 200f;   // не используется в новом стиле, оставлено для совместимости
+    public float textLeftWithPortrait = 200f;   // не используется, оставлено для совместимости
     public float textLeftWithout = 36f;
     public List<Speaker> speakers = new List<Speaker>();
-
-    [Header("Новый стиль")]
-    [System.NonSerialized] public float panelHeight = 215f;
-    [System.NonSerialized] public Vector2 bustSize = new Vector2(480f, 640f);
-    [System.NonSerialized] public float sideSwitchSeconds = 25f;
 
     public static SpeechPanel Instance { get; private set; }
 
     /// <summary>Сейчас на экране есть реплика.</summary>
-    public bool IsShowing => text != null && !string.IsNullOrEmpty(text.text) && text.gameObject.activeInHierarchy;
+    public bool IsShowing => text != null && !string.IsNullOrEmpty(text.text) && gameObject.activeInHierarchy;
 
     /// <summary>Закрыть реплику (кнопка ✕ или Esc).</summary>
     public void Close()
@@ -62,19 +57,33 @@ public class SpeechPanel : MonoBehaviour
         { "Асан", "asan" }, { "Нурлан", "nurlan" }, { "Эрмек", "ermek" }, { "Актан", "aktan" }, { "Бунтарь", "buntar" }, { "Анас", "buntar" }, { "Манасчы", "manaschy" },
     };
 
+    // цвет таблички с именем — у каждого свой
+    static readonly Color[] TagColors =
+    {
+        new Color32(181, 69, 47, 255), new Color32(62, 90, 140, 255), new Color32(86, 130, 58, 255),
+        new Color32(170, 120, 40, 255), new Color32(122, 74, 126, 255), new Color32(46, 125, 116, 255),
+    };
+
+    public static Color TagColor(string name)
+    {
+        int h = 0; foreach (char ch in name ?? "") h = h * 31 + ch;
+        return TagColors[Mathf.Abs(h) % TagColors.Length];
+    }
+
+    static readonly Color Milk = new Color32(250, 246, 238, 250);
+    static readonly Color Ink = new Color32(44, 34, 30, 255);
+
     private string shown;
     private float reveal;
     private bool typing;
 
-    private RectTransform closeRt;
-    private RectTransform panelRt, bustRt, tagRt, roleRt, textRt, chevronRt;
-    private Image chevron;
+    private RectTransform panelRt, bustRt, tagRt, roleRt, textRt, chevronRt, bubbleRt, tailRt, closeRt;
+    private Image chevron, tagImg;
     private TMP_Text hint;
+    private BustEmote emote;
     private Speaker lastSpeaker;
     private float lastLineTime = -100f;
-    private bool rightSide;
     private float bustAnim, bustIn = 1f;
-    private float tagWidth = 250f;
 
     private void Awake()
     {
@@ -120,159 +129,139 @@ public class SpeechPanel : MonoBehaviour
         panelRt.anchorMin = new Vector2(0f, 0f);
         panelRt.anchorMax = new Vector2(1f, 0f);
         panelRt.pivot = new Vector2(0.5f, 0f);
-        panelRt.offsetMin = new Vector2(0f, 0f);
-        panelRt.offsetMax = new Vector2(0f, 0f);
-        panelRt.anchoredPosition = new Vector2(0f, 22f);
-        panelRt.sizeDelta = new Vector2(0f, panelHeight);
+        panelRt.offsetMin = Vector2.zero; panelRt.offsetMax = Vector2.zero;
+        panelRt.anchoredPosition = new Vector2(0f, 26f);
+        panelRt.sizeDelta = new Vector2(0f, 236f);
 
-        // полоса
+        // сама панель прозрачная — видно только облачко
         Image bg = GetComponent<Image>();
-        if (bg != null)
-        {
-            bg.sprite = Load("MURAS/Dialog/strip");
-            bg.type = Image.Type.Simple;
-            bg.color = new Color(0.07f, 0.055f, 0.05f, 0.86f);
-        }
+        if (bg != null) { bg.sprite = null; bg.color = new Color(0, 0, 0, 0); bg.raycastTarget = false; }
         foreach (Outline o in GetComponents<Outline>()) o.enabled = false;
         foreach (Shadow s in GetComponents<Shadow>()) s.enabled = false;
+        foreach (Transform c in transform) if (c.name == "TopLine") c.gameObject.SetActive(false);
 
-        // золотая линия сверху
-        var line = new GameObject("TopLine", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
-        line.SetParent(transform, false);
-        line.anchorMin = new Vector2(0.1f, 1f); line.anchorMax = new Vector2(0.9f, 1f);
-        line.pivot = new Vector2(0.5f, 0.5f); line.sizeDelta = new Vector2(0f, 3f); line.anchoredPosition = Vector2.zero;
-        var li = line.GetComponent<Image>(); li.sprite = Load("MURAS/Dialog/line"); li.color = new Color(0.91f, 0.69f, 0.29f, 0.85f); li.raycastTarget = false;
-        line.SetAsFirstSibling();
+        // облачко: тень, кремовая плашка и хвостик к портрету
+        var shadow = MurasKit.Img("BubbleShadow", transform, MurasTheme.S("shadow"), new Color(0, 0, 0, 0.35f));
+        shadow.type = Image.Type.Sliced;
+        shadowRt = shadow.rectTransform;
+        var bubble = MurasKit.Img("Bubble", transform, MurasTheme.S("plate"), Milk);
+        bubble.type = Image.Type.Sliced;
+        bubbleRt = bubble.rectTransform;
+        bubbleRt.anchorMin = Vector2.zero; bubbleRt.anchorMax = Vector2.one;
+        var tail = MurasKit.Img("Tail", bubbleRt, MurasTheme.S("bubble_tail"), Milk);
+        tailRt = tail.rectTransform; tailRt.anchorMin = tailRt.anchorMax = new Vector2(0f, 0f); tailRt.pivot = new Vector2(1f, 0.5f);
+        tailRt.anchoredPosition = new Vector2(4f, 120f); tailRt.sizeDelta = new Vector2(30f, 46f);
 
-        // NPC в полроста
+        // NPC в полроста — слева, крупно
         if (portrait != null)
         {
             bustRt = portrait.rectTransform;
-            bustRt.sizeDelta = bustSize;
+            bustRt.anchorMin = bustRt.anchorMax = new Vector2(0f, 0f);
             bustRt.pivot = new Vector2(0.5f, 0f);
+            bustRt.sizeDelta = new Vector2(540f, 720f);
             portrait.preserveAspect = true;
             portrait.raycastTarget = false;
             foreach (Outline o in portrait.GetComponents<Outline>()) o.enabled = false;
-            foreach (Transform c in portrait.transform) c.gameObject.SetActive(false);   // старая круглая рамка, если была
-            portrait.transform.SetAsLastSibling();
+            foreach (Transform c in portrait.transform) c.gameObject.SetActive(false);
+            emote = portrait.GetComponent<BustEmote>() ?? portrait.gameObject.AddComponent<BustEmote>();
+            portrait.transform.SetAsFirstSibling();   // портрет за облачком
         }
 
-        // табличка с именем
+        // табличка с именем (как в Animal Crossing — цветная, чуть наклонена)
         if (nameTag != null)
         {
             tagRt = (RectTransform)nameTag.transform;
-            tagRt.sizeDelta = new Vector2(250f, 54f);
-            var ti = nameTag.GetComponent<Image>();
-            if (ti != null) { ti.sprite = Load("MURAS/Dialog/nametag"); ti.type = Image.Type.Simple; ti.color = Color.white; ti.preserveAspect = false; }
+            tagRt.SetParent(bubbleRt, false);
+            tagRt.anchorMin = tagRt.anchorMax = new Vector2(0f, 1f); tagRt.pivot = new Vector2(0f, 0.5f);
+            tagRt.anchoredPosition = new Vector2(34f, 4f); tagRt.sizeDelta = new Vector2(220f, 54f);
+            tagRt.localRotation = Quaternion.Euler(0, 0, 2.5f);
+            tagImg = nameTag.GetComponent<Image>();
+            if (tagImg != null) { tagImg.sprite = MurasTheme.S("plate"); tagImg.type = Image.Type.Sliced; tagImg.color = TagColors[0]; tagImg.preserveAspect = false; }
             foreach (Outline o in nameTag.GetComponents<Outline>()) o.enabled = false;
             if (nameText != null)
             {
                 RectTransform nr = nameText.rectTransform;
                 nr.anchorMin = Vector2.zero; nr.anchorMax = Vector2.one;
-                nr.offsetMin = new Vector2(22f, 0f); nr.offsetMax = new Vector2(-14f, 0f);
+                nr.offsetMin = new Vector2(20f, 0f); nr.offsetMax = new Vector2(-20f, 0f);
                 nameText.alignment = TextAlignmentOptions.Center;
-                nameText.fontSize = 30; nameText.fontStyle = FontStyles.Bold;
-                nameText.color = Color.white;
+                nameText.fontSize = 30; nameText.fontStyle = FontStyles.Normal;
+                nameText.color = new Color32(250, 244, 232, 255);
                 nameText.enableAutoSizing = false;
+                MurasKit.SetFont(nameText, MurasKit.Font.Head);
             }
-            nameTag.transform.SetAsLastSibling();
         }
         if (roleText != null)
         {
             roleRt = roleText.rectTransform;
-            roleRt.sizeDelta = new Vector2(360f, 30f);
-            roleText.fontSize = 21; roleText.fontStyle = FontStyles.Italic;
-            roleText.color = new Color(0.91f, 0.69f, 0.29f);
+            roleRt.SetParent(bubbleRt, false);
+            roleRt.anchorMin = roleRt.anchorMax = new Vector2(1f, 1f); roleRt.pivot = new Vector2(1f, 1f);
+            roleRt.anchoredPosition = new Vector2(-76f, -16f); roleRt.sizeDelta = new Vector2(420f, 28f);
+            roleText.fontSize = 19; roleText.fontStyle = FontStyles.Italic;
+            roleText.color = new Color(Ink.r, Ink.g, Ink.b, 0.55f);
+            roleText.alignment = TextAlignmentOptions.TopRight;
+            MurasKit.SetFont(roleText, MurasKit.Font.Body);
         }
 
         // текст
         if (text != null)
         {
             textRt = text.rectTransform;
+            textRt.SetParent(bubbleRt, false);
             textRt.anchorMin = Vector2.zero; textRt.anchorMax = Vector2.one;
             textRt.pivot = new Vector2(0.5f, 0.5f);
-            text.fontSize = 31;
-            text.color = new Color(1f, 0.98f, 0.94f);
+            textRt.offsetMin = new Vector2(50f, 44f); textRt.offsetMax = new Vector2(-70f, -50f);
+            text.fontSize = 30;
+            text.color = Ink;
             text.alignment = TextAlignmentOptions.TopLeft;
             text.textWrappingMode = TextWrappingModes.Normal;
+            text.richText = true;
+            text.enableAutoSizing = true; text.fontSizeMin = 22; text.fontSizeMax = 30;
+            MurasKit.SetFont(text, MurasKit.Font.Body);
+            KyrgyzTooltip.Register(text);
         }
 
         // стрелка «дальше» и подсказка
-        chevronRt = new GameObject("NextArrow", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
-        chevronRt.SetParent(transform, false);
-        chevronRt.anchorMin = chevronRt.anchorMax = new Vector2(0.5f, 0f);
-        chevronRt.sizeDelta = new Vector2(34f, 20f);
-        chevron = chevronRt.GetComponent<Image>(); chevron.sprite = Load("MURAS/Dialog/chevron"); chevron.raycastTarget = false;
+        var chev = MurasKit.Img("NextArrow", bubbleRt, Load("MURAS/Dialog/chevron") ?? MurasTheme.S("bubble_tail"), new Color32(181, 69, 47, 255));
+        chevron = chev; chevronRt = chev.rectTransform;
+        chevronRt.anchorMin = chevronRt.anchorMax = new Vector2(1f, 0f); chevronRt.pivot = new Vector2(0.5f, 0.5f);
+        chevronRt.sizeDelta = new Vector2(30f, 18f);
 
-        hint = new GameObject("Hint", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-        hint.rectTransform.SetParent(transform, false);
-        hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(1f, 0f);
-        hint.rectTransform.pivot = new Vector2(1f, 0f);
-        hint.rectTransform.sizeDelta = new Vector2(420f, 30f);
-        if (text != null) hint.font = text.font;
-        hint.fontSize = 17; hint.color = new Color(0.8f, 0.77f, 0.72f, 0.9f);
-        hint.alignment = TextAlignmentOptions.BottomRight; hint.raycastTarget = false;
+        hint = MurasKit.Text(bubbleRt, "", 16, new Color(Ink.r, Ink.g, Ink.b, 0.45f), MurasKit.Font.Body, TextAlignmentOptions.BottomLeft);
+        hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(0f, 0f);
+        hint.rectTransform.pivot = new Vector2(0f, 0f);
+        hint.rectTransform.anchoredPosition = new Vector2(50f, 12f);
+        hint.rectTransform.sizeDelta = new Vector2(700f, 24f);
 
-        // крестик — в правый верхний угол полосы
+        // крестик — правый верхний угол облачка
         Transform close = transform.Find("CloseButton");
         if (close != null)
         {
-            var cr = (RectTransform)close; closeRt = cr;
-            cr.anchorMin = cr.anchorMax = new Vector2(1f, 1f); cr.pivot = new Vector2(1f, 1f);
-            cr.anchoredPosition = new Vector2(-150f, -14f);
-            close.SetAsLastSibling();
+            closeRt = (RectTransform)close;
+            closeRt.SetParent(bubbleRt, false);
+            closeRt.anchorMin = closeRt.anchorMax = new Vector2(1f, 1f); closeRt.pivot = new Vector2(1f, 1f);
+            closeRt.anchoredPosition = new Vector2(-14f, -12f); closeRt.sizeDelta = new Vector2(44f, 44f);
+            foreach (var img in close.GetComponentsInChildren<Image>(true)) { if (img.transform == close) { img.sprite = MurasTheme.S("circle"); img.color = new Color32(232, 219, 194, 255); } }
+            foreach (var t in close.GetComponentsInChildren<TMP_Text>(true)) t.color = Ink;
         }
 
-        ApplyLayout(false, false);
+        ApplyLayout(false);
     }
 
-    const float BustCenter = 290f;
+    RectTransform shadowRt;
 
-    void ApplyLayout(bool hasSpeaker, bool right)
+    const float BustCenter = 300f;
+
+    void ApplyLayout(bool hasSpeaker)
     {
-        const float bustCenter = BustCenter, tagX = 560f, textInner = 590f, textOuter = 170f;
-        float edge = right ? -1f : 1f;
-
-        if (bustRt != null)
+        float left = hasSpeaker ? 560f : 300f, right = hasSpeaker ? 120f : 300f;
+        if (bubbleRt != null) { bubbleRt.offsetMin = new Vector2(left, 0f); bubbleRt.offsetMax = new Vector2(-right, 0f); }
+        if (shadowRt != null)
         {
-            bustRt.anchorMin = bustRt.anchorMax = new Vector2(right ? 1f : 0f, 0f);
-            bustRt.anchoredPosition = new Vector2(edge * bustCenter, 0f);
-            bustRt.localScale = new Vector3(right ? -1f : 1f, 1f, 1f);       // справа NPC смотрит влево
+            shadowRt.anchorMin = Vector2.zero; shadowRt.anchorMax = Vector2.one;
+            shadowRt.offsetMin = new Vector2(left - 34f, -44f); shadowRt.offsetMax = new Vector2(-right + 34f, 26f);
         }
-        if (tagRt != null)
-        {
-            tagRt.anchorMin = tagRt.anchorMax = new Vector2(right ? 1f : 0f, 1f);
-            tagRt.pivot = new Vector2(right ? 1f : 0f, 0.5f);
-            tagRt.anchoredPosition = new Vector2(edge * tagX, 2f);
-        }
-        if (roleRt != null)
-        {
-            roleRt.anchorMin = roleRt.anchorMax = new Vector2(right ? 1f : 0f, 1f);
-            roleRt.pivot = new Vector2(right ? 1f : 0f, 0f);
-            roleRt.anchoredPosition = new Vector2(edge * (tagX + tagWidth + 18f), 6f);
-            roleText.alignment = right ? TextAlignmentOptions.BottomRight : TextAlignmentOptions.BottomLeft;
-        }
-        if (textRt != null)
-        {
-            float l = hasSpeaker ? (right ? textOuter : textInner) : 260f;
-            float r = hasSpeaker ? (right ? textInner : textOuter) : 260f;
-            textRt.offsetMin = new Vector2(l, 44f);
-            textRt.offsetMax = new Vector2(-r, -46f);
-        }
-        if (closeRt != null)   // крестик — на стороне, свободной от NPC
-        {
-            closeRt.anchorMin = closeRt.anchorMax = new Vector2(right ? 0f : 1f, 1f);
-            closeRt.pivot = new Vector2(right ? 0f : 1f, 1f);
-            closeRt.anchoredPosition = new Vector2(right ? 150f : -150f, -14f);
-        }
-        if (chevronRt != null) chevronRt.anchoredPosition = new Vector2(hasSpeaker ? edge * 110f : 0f, 26f);
-        if (hint != null)
-        {
-            hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(right ? 0f : 1f, 0f);
-            hint.rectTransform.pivot = new Vector2(right ? 0f : 1f, 0f);
-            hint.rectTransform.anchoredPosition = new Vector2(right ? 170f : -170f, 16f);
-            hint.alignment = right ? TextAlignmentOptions.BottomLeft : TextAlignmentOptions.BottomRight;
-        }
+        if (tailRt != null) tailRt.gameObject.SetActive(hasSpeaker);
+        if (textRt != null) textRt.offsetMax = new Vector2(-70f, hasSpeaker ? -50f : -34f);
     }
 
     // ------------------------------------------------------------------ работа
@@ -283,6 +272,10 @@ public class SpeechPanel : MonoBehaviour
 
         if (text.text != shown)
             OnNewText(text.text);
+
+        bool visible = IsShowing;
+        if (bubbleRt != null && bubbleRt.gameObject.activeSelf != visible) { bubbleRt.gameObject.SetActive(visible); if (shadowRt != null) shadowRt.gameObject.SetActive(visible); }
+        if (!visible && portrait != null && portrait.enabled) portrait.enabled = false;
 
         if (typing)
         {
@@ -296,28 +289,28 @@ public class SpeechPanel : MonoBehaviour
             else text.maxVisibleCharacters = Mathf.FloorToInt(reveal);
         }
 
-        // NPC: появляется сбоку, покачивается, пока говорит, и «дышит», когда молчит
+        // портрет: появляется слева, покачивается, пока говорит, «дышит», когда молчит, и прыгает/качается от эмоций
         if (bustRt != null && portrait.enabled)
         {
             bustAnim += Time.deltaTime;
             bustIn = Mathf.MoveTowards(bustIn, 1f, Time.deltaTime * 5f);
             float ease = 1f - (1f - bustIn) * (1f - bustIn);
-            float edge = rightSide ? -1f : 1f;
             float bob = typing ? Mathf.Abs(Mathf.Sin(bustAnim * 9f)) * 6f : Mathf.Sin(bustAnim * 2f) * 1.5f;
             float tilt = typing ? Mathf.Sin(bustAnim * 4.5f) * 1.2f : 0f;
-            bustRt.anchoredPosition = new Vector2(edge * (BustCenter - (1f - ease) * 60f), bob);
+            Vector2 em = emote != null ? emote.Offset : Vector2.zero;
+            bustRt.anchoredPosition = new Vector2(BustCenter - (1f - ease) * 70f + em.x, -26f + bob + em.y);
             bustRt.localRotation = Quaternion.Euler(0f, 0f, tilt);
             float breathe = 1f + Mathf.Sin(bustAnim * 2f) * 0.006f;
-            bustRt.localScale = new Vector3((rightSide ? -1f : 1f) * breathe, breathe, 1f);
+            bustRt.localScale = new Vector3(breathe, breathe, 1f);
             Color c = portrait.color; c.a = ease; portrait.color = c;
         }
 
         if (chevron != null)
         {
-            chevron.enabled = !typing && IsShowing;
-            if (chevron.enabled) chevronRt.anchoredPosition = new Vector2(chevronRt.anchoredPosition.x, 24f + Mathf.Abs(Mathf.Sin(Time.time * 3f)) * 5f);
+            chevron.enabled = !typing && visible;
+            if (chevron.enabled) chevronRt.anchoredPosition = new Vector2(-40f, 26f + Mathf.Abs(Mathf.Sin(Time.time * 3f)) * 5f);
         }
-        if (hint != null) hint.text = IsShowing ? Loc.T("Esc — закрыть", "Esc — close") : "";
+        if (hint != null) hint.text = visible ? Loc.T("Esc — закрыть   ·   наведи на <color=#B5452F><b>слово</b></color> — перевод", "Esc — close   ·   hover a <color=#B5452F><b>word</b></color> — translation") : "";
     }
 
     private void OnNewText(string raw)
@@ -332,8 +325,10 @@ public class SpeechPanel : MonoBehaviour
             if (speaker != null) body = body.Substring(colon + 1).TrimStart();
         }
 
-        shown = body;
-        text.text = body;
+        string plain = body;
+        string pretty = KyrgyzText.Highlight(body);
+        shown = pretty;
+        text.text = pretty;
 
         bool hasSpeaker = speaker != null && !string.IsNullOrEmpty(body);
 
@@ -344,13 +339,10 @@ public class SpeechPanel : MonoBehaviour
             return;
         }
 
-        // сторона: сменился собеседник посреди разговора — встаёт с другой стороны
         if (hasSpeaker)
         {
-            bool sameTalk = lastSpeaker != null && Time.time - lastLineTime < sideSwitchSeconds;
+            bool sameTalk = lastSpeaker != null && Time.time - lastLineTime < 25f;
             bool newFace = lastSpeaker == null || lastSpeaker.displayName != speaker.displayName;
-            if (!sameTalk) rightSide = false;
-            else if (newFace) rightSide = !rightSide;
             if (newFace || !sameTalk) bustIn = 0f;
             lastSpeaker = speaker;
             lastLineTime = Time.time;
@@ -368,18 +360,21 @@ public class SpeechPanel : MonoBehaviour
             if (nameText != null)
             {
                 nameText.text = speaker.displayName;
-                tagWidth = Mathf.Max(250f, nameText.GetPreferredValues(speaker.displayName).x + 64f);   // длинное имя — шире табличка
-                if (tagRt != null) tagRt.sizeDelta = new Vector2(tagWidth, 54f);
+                float w = Mathf.Max(180f, nameText.GetPreferredValues(speaker.displayName).x + 48f);
+                if (tagRt != null) tagRt.sizeDelta = new Vector2(w, 54f);
             }
+            if (tagImg != null) tagImg.color = TagColor(speaker.displayName);
             if (roleText != null) roleText.text = Loc.T(speaker.role, speaker.roleEn);
+            var k = BustEmote.FromText(plain);
+            if (k.HasValue && emote != null && portrait.enabled) emote.Play(k.Value);
         }
         else if (roleText != null) roleText.text = "";
 
-        ApplyLayout(hasSpeaker, rightSide && hasSpeaker);
+        ApplyLayout(hasSpeaker && portrait != null && portrait.enabled);
 
         reveal = 0f;
         typing = true;
         text.maxVisibleCharacters = 0;
-        if (hasSpeaker) GameAudio.Babble(body, speaker.voicePitch, speaker.key);
+        if (hasSpeaker) GameAudio.Babble(plain, speaker.voicePitch, speaker.key);
     }
 }

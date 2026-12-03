@@ -51,6 +51,10 @@ public class DialogueManager : MonoBehaviour
 
     void Start()
     {
+        // цвета для текста на кремовом облачке (старые были под тёмный фон)
+        correctColor = new Color32(62, 118, 40, 255);
+        wrongColor = new Color32(181, 69, 47, 255);
+        neutralColor = new Color32(92, 74, 62, 255);
         dialoguePanel.SetActive(false);
 
         for (int i = 0; i < answerButtons.Length; i++)

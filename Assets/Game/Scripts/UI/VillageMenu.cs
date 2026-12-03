@@ -69,7 +69,7 @@ public class VillageMenu : MonoBehaviour
     float savedHour, savedLen; bool savedRun, haveDn;
     readonly Dictionary<Canvas, bool> hidden = new Dictionary<Canvas, bool>();
     Canvas canvas;
-    CanvasGroup fade, content, confirm, info;
+    CanvasGroup fade, bgFade, content, confirm, info;
     AudioSource music;
     bool busy;
     float hideTimer;
@@ -166,7 +166,7 @@ public class VillageMenu : MonoBehaviour
             float a = 0f;
             if (shotTime > ShotLength - ShotFade) a = (shotTime - (ShotLength - ShotFade)) / ShotFade;
             else if (shotTime < ShotFade && cycled) a = 1f - shotTime / ShotFade;
-            fade.alpha = Mathf.SmoothStep(0f, 1f, a);
+            bgFade.alpha = Mathf.SmoothStep(0f, 1f, a);
         }
 
         Pose(shot, shotTime / ShotLength, out Vector3 pos, out Vector3 focus, out float shift);
@@ -420,6 +420,12 @@ public class VillageMenu : MonoBehaviour
         // мягкое затемнение слева — для читаемости, без рамок
         var grad = Img("Gradient", root, MurasTheme.S("menu_gradient"), new Color(1, 1, 1, 1));
         Stretch(grad.rectTransform, new Vector2(0, 0), new Vector2(0.6f, 1));
+
+        // затемнение только фона при смене кадра — кнопки остаются видны
+        bgFade = Group("BgFade", root);
+        Stretch((RectTransform)bgFade.transform, Vector2.zero, Vector2.one);
+        var bgBlack = bgFade.gameObject.AddComponent<Image>(); bgBlack.color = Color.black; bgBlack.raycastTarget = false;
+        bgFade.alpha = 0f; bgFade.blocksRaycasts = false; bgFade.interactable = false;
 
         content = Group("Content", root);
         Stretch((RectTransform)content.transform, Vector2.zero, Vector2.one);
