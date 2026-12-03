@@ -14,6 +14,11 @@ public static class NotebookTools
     [MenuItem(P + "Open: Awards (Сыйлык)")] static void Awards() { if (Ok()) MurasNotebook.Open(MurasNotebook.Tab.Awards); }
     [MenuItem(P + "Close")] static void Close() { if (Ok()) MurasNotebook.Instance.Close(); }
 
+    [MenuItem(P + "Test: open Pause")] static void Pause() { if (!Application.isPlaying) return; var pm = Object.FindAnyObjectByType<PauseMenu>(); if (pm != null) pm.SetPaused(!PauseMenu.IsPaused); }
+    [MenuItem(P + "Test: open Pause → Settings")] static void PauseSettings() { if (!Application.isPlaying) return; var pm = Object.FindAnyObjectByType<PauseMenu>(); if (pm == null) return; if (!PauseMenu.IsPaused) pm.SetPaused(true); typeof(PauseMenu).GetMethod("ShowSettings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(pm, null); }
+    [MenuItem(P + "Test: open Bazaar (trader)")] static void Bazaar() { if (Application.isPlaying && VillageShop.Instance != null) { if (VillageShop.IsOpen) VillageShop.Instance.Close(); else VillageShop.Instance.Open(true); } }
+    [MenuItem(P + "Test: open Wardrobe")] static void Wardrobe() { if (Application.isPlaying && VillageShop.Instance != null) { if (VillageShop.IsOpen) VillageShop.Instance.Close(); else VillageShop.Instance.Open(false); } }
+
     [MenuItem(P + "Test: give sample items and words")]
     static void Give()
     {

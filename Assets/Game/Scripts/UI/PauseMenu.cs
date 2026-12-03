@@ -86,12 +86,33 @@ public class PauseMenu : MonoBehaviour
         fromMenu = false;
     }
 
+    // HUD прячется под паузой — слева заголовок и плашки, справа чистая картинка игры
+    readonly System.Collections.Generic.List<Canvas> hiddenHud = new System.Collections.Generic.List<Canvas>();
+    void HideHud(bool hide)
+    {
+        if (hide)
+        {
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            {
+                if (c == null || !c.isRootCanvas || !c.enabled || c.transform.IsChildOf(transform)) continue;
+                if (c.renderMode == RenderMode.WorldSpace) continue;
+                c.enabled = false; hiddenHud.Add(c);
+            }
+        }
+        else
+        {
+            foreach (var c in hiddenHud) if (c != null) c.enabled = true;
+            hiddenHud.Clear();
+        }
+    }
+
     public void SetPaused(bool paused)
     {
         IsPaused = paused;
         Time.timeScale = paused ? 0f : 1f;
         AudioListener.pause = paused;
         root.SetActive(paused);
+        if (paused && !fromMenu) HideHud(true); else if (!paused) HideHud(false);
         if (paused) ShowMain();
         MenuSound.Click();
     }
@@ -119,6 +140,7 @@ public class PauseMenu : MonoBehaviour
 
     void ToMenu()
     {
+        HideHud(false);
         IsPaused = false;
         Time.timeScale = 1f;
         AudioListener.pause = false;
@@ -154,33 +176,111 @@ public class PauseMenu : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920, 1080);
         scaler.matchWidthOrHeight = 0.5f;
 
+        new GameObject("__MurasStyled").transform.SetParent(canvasGo.transform, false);   // сканер темы не трогает
+
         root = Rect("Overlay", canvasGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        root.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+        root.AddComponent<Image>().color = new Color(0.03f, 0.02f, 0.015f, 0.42f);
+        var grad = MurasKit.Img("Gradient", root.transform, MurasTheme.S("menu_gradient"), Color.white);
+        grad.rectTransform.anchorMin = Vector2.zero; grad.rectTransform.anchorMax = new Vector2(0.62f, 1f);
+        grad.rectTransform.offsetMin = grad.rectTransform.offsetMax = Vector2.zero;
 
-        // Главное окно паузы
-        mainWindow = WindowBox(root.transform, new Vector2(560, 740));
-        Text(mainWindow.transform, Loc.T("ПАУЗА", "PAUSE"), 52, Gold, new Vector2(0, 295), new Vector2(500, 70), FontStyles.Bold);
-        Text(mainWindow.transform, Loc.T("Тыныгуу  ·  Esc — вернуться в игру", "Тыныгуу  ·  Esc — back to the game"), 20, Muted, new Vector2(0, 245), new Vector2(500, 30), FontStyles.Italic);
-        Button(mainWindow.transform, "Улантуу", Loc.T("Продолжить", "Continue"), new Vector2(0, 165), () => SetPaused(false));
-        Button(mainWindow.transform, "Аккаунт", MurasCloud.LoggedIn ? Loc.T("Облако: ", "Cloud: ") + MurasCloud.DisplayName : Loc.T("Вход, облачное сохранение, класс", "Log in, cloud save, class"), new Vector2(0, 75), AccountWindow.Open);
-        Button(mainWindow.transform, "Рекорддор", Loc.T("Таблица рекордов мини-игр", "Mini-game leaderboards"), new Vector2(0, -15), LeaderboardWindow.Open);
-        Button(mainWindow.transform, "Жөндөөлөр", Loc.T("Настройки", "Settings"), new Vector2(0, -105), ShowSettings);
-        Button(mainWindow.transform, "Башкы меню", Loc.T("Главное меню (прогресс сохранён)", "Main menu (progress is saved)"), new Vector2(0, -195), ToMenu);
-        Button(mainWindow.transform, "Чыгуу", Loc.T("Выйти из игры", "Quit the game"), new Vector2(0, -285), Quit);
+        // Пауза — как главное меню: заголовок и плашки слева, игра видна справа
+        mainWindow = Rect("Main", root.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        var mt = mainWindow.transform;
+        var title = MurasKit.Text(mt, "Тыныгуу", 112, MurasKit.Cream, MurasKit.Font.Logo, TextAlignmentOptions.BottomLeft);
+        MurasKit.Place(title.rectTransform, new Vector2(0, 1), new Vector2(150, -150), new Vector2(900, 150), new Vector2(0, 1));
+        var orn = MurasKit.Img("Ornament", mt, MurasTheme.S("hover_line"), MurasKit.Gold);
+        MurasKit.Place(orn.rectTransform, new Vector2(0, 1), new Vector2(146, -312), new Vector2(560, 32), new Vector2(0, 1));
+        var sub = MurasKit.Text(mt, Loc.T("Пауза  ·  Esc — вернуться в игру", "Pause  ·  Esc — back to the game"), 24,
+                                new Color(MurasKit.Cream.r, MurasKit.Cream.g, MurasKit.Cream.b, 0.9f), MurasKit.Font.Body, TextAlignmentOptions.TopLeft);
+        MurasKit.Place(sub.rectTransform, new Vector2(0, 1), new Vector2(152, -352), new Vector2(900, 40), new Vector2(0, 1));
 
-        // Окно настроек
-        settingsWindow = WindowBox(root.transform, new Vector2(700, 600));
-        Text(settingsWindow.transform, "ЖӨНДӨӨЛӨР", 44, Gold, new Vector2(0, 240), new Vector2(640, 60), FontStyles.Bold);
+        float y = -440f, step = 80f;
+        Vector2 ps = new Vector2(480, 64);
+        MurasKit.Plate(mt, new Vector2(0, 1), new Vector2(150, y), ps, "Улантуу", Loc.T("Продолжить", "Continue"), () => SetPaused(false)); y -= step;
+        MurasKit.Plate(mt, new Vector2(0, 1), new Vector2(150, y), ps, "Аккаунт",
+                       MurasCloud.LoggedIn ? Loc.T("Облако: ", "Cloud: ") + MurasCloud.DisplayName : Loc.T("Вход и облачное сохранение", "Log in, cloud save"), AccountWindow.Open); y -= step;
+        MurasKit.Plate(mt, new Vector2(0, 1), new Vector2(150, y), ps, "Рекорддор", Loc.T("Рекорды мини-игр", "Mini-game records"), LeaderboardWindow.Open); y -= step;
+        MurasKit.Plate(mt, new Vector2(0, 1), new Vector2(150, y), ps, "Жөндөөлөр", Loc.T("Настройки", "Settings"), ShowSettings); y -= step;
+        MurasKit.Plate(mt, new Vector2(0, 1), new Vector2(150, y), ps, "Башкы меню", Loc.T("Прогресс сохранён", "Progress is saved"), ToMenu); y -= step;
+        MurasKit.Plate(mt, new Vector2(0, 1), new Vector2(150, y), ps, "Чыгуу", Loc.T("Выйти из игры", "Quit the game"), Quit);
+
+        // Окно настроек — кремовая карточка
+        settingsWindow = Rect("Settings", root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 640));
+        var sw = settingsWindow.transform;
+        var sh = MurasKit.Img("Shadow", sw, MurasTheme.S("shadow"), new Color(0, 0, 0, 0.45f)); sh.type = Image.Type.Sliced;
+        MurasKit.Fill(sh.rectTransform); sh.rectTransform.offsetMin = new Vector2(-40, -48); sh.rectTransform.offsetMax = new Vector2(40, 32);
+        var card = MurasKit.Img("Card", sw, MurasTheme.S("book_page"), MurasKit.Paper); card.type = Image.Type.Tiled; card.raycastTarget = true;
+        MurasKit.Fill(card.rectTransform);
+        var st = MurasKit.Text(sw, "Жөндөөлөр  <size=55%><alpha=#90>" + Loc.T("Настройки", "Settings"), 46, MurasKit.Ink, MurasKit.Font.Head, TextAlignmentOptions.TopLeft);
+        MurasKit.Place(st.rectTransform, new Vector2(0, 1), new Vector2(56, -40), new Vector2(660, 64), new Vector2(0, 1));
+        var so = MurasKit.Img("Ornament", sw, MurasTheme.S("hover_line"), MurasKit.Gold);
+        MurasKit.Place(so.rectTransform, new Vector2(0, 1), new Vector2(50, -106), new Vector2(660, 30), new Vector2(0, 1));
+
         var panel = settingsWindow.AddComponent<SettingsPanel>();
-        panel.volumeSlider = SliderRow(settingsWindow.transform, Loc.T("Үн  ·  Громкость", "Үн  ·  Volume"), new Vector2(0, 150), out panel.volumeValue);
-        panel.sensitivitySlider = SliderRow(settingsWindow.transform, Loc.T("Чычкан  ·  Мышь", "Чычкан  ·  Mouse"), new Vector2(0, 70), out panel.sensitivityValue);
-        QualityRow(settingsWindow.transform, new Vector2(0, -10), panel);
-        LanguageRow(settingsWindow.transform, new Vector2(0, -90), panel);
-        Button(settingsWindow.transform, "Артка", Loc.T("Назад", "Back"), new Vector2(0, -215), BackFromSettings);
+        panel.volumeSlider = SliderRow(sw, "Үн", Loc.T("Громкость", "Volume"), -170, out panel.volumeValue);
+        panel.sensitivitySlider = SliderRow(sw, "Чычкан", Loc.T("Мышь", "Mouse"), -250, out panel.sensitivityValue);
+        ArrowRow(sw, "Графика", Loc.T("Качество", "Quality"), -330, out panel.qualityPrev, out panel.qualityValue, out panel.qualityNext);
+        ArrowRow(sw, "Тил", Loc.T("Язык", "Language"), -410, out panel.languagePrev, out panel.languageValue, out panel.languageNext);
+        panel.languageValue.text = Loc.LanguageName;
+        MurasKit.PaperButton(sw, new Vector2(0.5f, 0), new Vector2(0, 46), new Vector2(300, 60), new Vector2(0.5f, 0),
+                             "Артка  <size=80%>" + Loc.T("Назад", "Back"), MurasKit.Terracotta, MurasKit.Cream, BackFromSettings);
 
         settingsWindow.SetActive(false);
         root.SetActive(false);
     }
+
+    static Slider SliderRow(Transform parent, string kg, string tr, float y, out TMP_Text value)
+    {
+        RowLabel(parent, kg, tr, y);
+        var go = DefaultControls.CreateSlider(new DefaultControls.Resources());
+        go.transform.SetParent(parent, false);
+        var rt = (RectTransform)go.transform;
+        MurasKit.Place(rt, new Vector2(0, 1), new Vector2(330, y - 30), new Vector2(260, 20), new Vector2(0, 0.5f));
+        StyleSlider(go);
+        value = MurasKit.Text(parent, "", 24, MurasKit.Terracotta, MurasKit.Font.Head, TextAlignmentOptions.MidlineRight);
+        MurasKit.Place(value.rectTransform, new Vector2(0, 1), new Vector2(704, y - 30), new Vector2(100, 40), new Vector2(1, 0.5f));
+        return go.GetComponent<Slider>();
+    }
+
+    static void ArrowRow(Transform parent, string kg, string tr, float y, out Button prev, out TMP_Text value, out Button next)
+    {
+        RowLabel(parent, kg, tr, y);
+        prev = Arrow(parent, "‹", new Vector2(330, y - 30));
+        value = MurasKit.Text(parent, "", 24, MurasKit.Terracotta, MurasKit.Font.Head, TextAlignmentOptions.Center);
+        MurasKit.Place(value.rectTransform, new Vector2(0, 1), new Vector2(480, y - 30), new Vector2(200, 40), new Vector2(0.5f, 0.5f));
+        next = Arrow(parent, "›", new Vector2(630, y - 30));
+    }
+
+    static void RowLabel(Transform parent, string kg, string tr, float y)
+    {
+        var t = MurasKit.Text(parent, "<b>" + kg + "</b>  <size=80%><alpha=#90>" + tr, 26, MurasKit.Ink, MurasKit.Font.Body, TextAlignmentOptions.MidlineLeft);
+        MurasKit.Place(t.rectTransform, new Vector2(0, 1), new Vector2(56, y - 30), new Vector2(280, 44), new Vector2(0, 0.5f));
+    }
+
+    static Button Arrow(Transform parent, string s, Vector2 pos)
+    {
+        var img = MurasKit.Img("Arrow", parent, MurasTheme.S("circle"), MurasKit.PaperDark); img.raycastTarget = true;
+        MurasKit.Place(img.rectTransform, new Vector2(0, 1), pos, new Vector2(46, 46), new Vector2(0, 0.5f));
+        var b = img.gameObject.AddComponent<Button>();
+        var cols = b.colors; cols.highlightedColor = new Color(1.06f, 1.0f, 0.92f); cols.pressedColor = new Color(0.85f, 0.8f, 0.75f); b.colors = cols;
+        var t = MurasKit.Text(img.transform, s, 34, MurasKit.Ink, MurasKit.Font.Head, TextAlignmentOptions.Center); MurasKit.Fill(t.rectTransform);
+        t.rectTransform.offsetMin = new Vector2(0, 4);
+        return b;
+    }
+
+    public static void StyleSlider(GameObject go)
+    {
+        foreach (Image img in go.GetComponentsInChildren<Image>(true))
+        {
+            if (img.name == "Background") { img.sprite = MurasTheme.S("plate"); img.type = Image.Type.Sliced; img.color = MurasKit.PaperDark; }
+            else if (img.name == "Fill") { img.sprite = MurasTheme.S("plate"); img.type = Image.Type.Sliced; img.color = MurasKit.Gold; }
+            else if (img.name == "Handle") { img.sprite = MurasTheme.S("circle"); img.color = MurasKit.Terracotta; }
+        }
+        var h = go.transform.Find("Handle Slide Area/Handle") as RectTransform;
+        if (h != null) h.sizeDelta = new Vector2(26, 0);
+    }
+
 
     static GameObject Rect(string name, Transform parent, Vector2 aMin, Vector2 aMax, Vector2 pos, Vector2 size)
     {
@@ -245,15 +345,6 @@ public class PauseMenu : MonoBehaviour
         return go.GetComponent<Slider>();
     }
 
-    public static void StyleSlider(GameObject go)
-    {
-        foreach (Image img in go.GetComponentsInChildren<Image>(true))
-        {
-            if (img.name == "Background") img.color = new Color(0.25f, 0.21f, 0.17f);
-            else if (img.name == "Fill") img.color = Gold;
-            else if (img.name == "Handle") img.color = Cream;
-        }
-    }
 
     static void QualityRow(Transform parent, Vector2 pos, SettingsPanel panel)
     {
