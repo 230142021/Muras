@@ -17,6 +17,9 @@ public class InteractionHint : MonoBehaviour
 
     private CanvasGroup group;
 
+    /// <summary>Текст подсказки в этом кадре (или null) — его показывает контекстный HUD.</summary>
+    public static string Current => requestedFrame == Time.frameCount ? requested : null;
+
     public static void Request(string text)
     {
         requested = text;

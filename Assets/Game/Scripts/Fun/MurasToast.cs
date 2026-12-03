@@ -33,8 +33,9 @@ public class MurasToast : MonoBehaviour
     void Awake()
     {
         var canvas = MurasUI.Canvas("ToastCanvas", transform, 470);
-        var panel = MurasUI.Rect("Toast", canvas.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-250, -200), new Vector2(460, 110));
-        panel.AddComponent<Image>().color = new Color(0.10f, 0.08f, 0.06f, 0.93f);
+        var panel = MurasUI.Rect("Toast", canvas.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-250, -236), new Vector2(460, 110));
+        var pimg = panel.AddComponent<Image>(); pimg.color = new Color32(28, 22, 19, 225);
+        var pl = MurasTheme.S("plate"); if (pl != null) { pimg.sprite = pl; pimg.type = Image.Type.Sliced; }
         group = panel.AddComponent<CanvasGroup>(); group.alpha = 0f; group.blocksRaycasts = false;
         var bar = MurasUI.Rect("Accent", panel.transform, new Vector2(0, 0), new Vector2(0, 1), new Vector2(5, 0), new Vector2(10, 0));
         accent = bar.AddComponent<Image>();
@@ -54,7 +55,7 @@ public class MurasToast : MonoBehaviour
         }
         float a = t < 0.25f ? t / 0.25f : (t > Show ? Mathf.Clamp01(1f - (t - Show) / 0.4f) : 1f);
         group.alpha = a;
-        ((RectTransform)group.transform).anchoredPosition = new Vector2(-250 + (1f - Mathf.Clamp01(t / 0.25f)) * 60f, -200);
+        ((RectTransform)group.transform).anchoredPosition = new Vector2(-250 + (1f - Mathf.Clamp01(t / 0.25f)) * 60f, -236);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

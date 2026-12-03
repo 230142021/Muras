@@ -431,6 +431,7 @@ public class QuestCardToggle : MonoBehaviour
 
     void LateUpdate()
     {
+        collapsed = PlayerPrefs.GetInt(Pref, 0) == 1;   // синхронно с HUD (он прячет карточку, пока она свёрнута)
         int count = 0;
         foreach (Transform c in transform)
         {
