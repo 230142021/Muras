@@ -69,7 +69,7 @@ public class VillageMenu : MonoBehaviour
     float savedHour, savedLen; bool savedRun, haveDn;
     readonly Dictionary<Canvas, bool> hidden = new Dictionary<Canvas, bool>();
     Canvas canvas;
-    CanvasGroup fade, content, confirm;
+    CanvasGroup fade, content, confirm, info;
     AudioSource music;
     bool busy;
     float hideTimer;
@@ -147,7 +147,11 @@ public class VillageMenu : MonoBehaviour
             it.rt.anchoredPosition = new Vector2(-28f * (1f - e), 0f);
         }
 
-        if (!busy && !PauseMenu.IsPaused && Input.GetKeyDown(KeyCode.Escape) && confirm.gameObject.activeSelf) CloseConfirm();
+        if (!busy && !PauseMenu.IsPaused && Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (confirm.gameObject.activeSelf) CloseConfirm();
+            else if (info.gameObject.activeSelf) CloseInfo();
+        }
     }
 
     void LateUpdate()
@@ -290,12 +294,12 @@ public class VillageMenu : MonoBehaviour
     }
 
     // ------------------------------------------------------------------ кнопки
-    /// <summary>Для проверки из редактора: нажать «Жаңы оюн» / «Тил» / «Орнотуулар».</summary>
+    /// <summary>Для проверки из редактора: нажать «Жаңы оюн» / «Оюн жөнүндө» / «Орнотуулар».</summary>
     public static void DebugPress(string which)
     {
         var m = FindAnyObjectByType<VillageMenu>();
         if (m == null) return;
-        if (which == "new") m.NewGame(); else if (which == "lang") m.Language(); else if (which == "settings") m.Settings(); else if (which == "continue") m.Continue();
+        if (which == "new") m.NewGame(); else if (which == "about") m.OpenInfo(); else if (which == "settings") m.Settings(); else if (which == "continue") m.Continue();
     }
 
     void Continue() { if (!busy) StartCoroutine(EnterGame()); }
@@ -311,12 +315,6 @@ public class VillageMenu : MonoBehaviour
     {
         if (busy) return;
         StartCoroutine(RestartFresh());
-    }
-
-    void Language()
-    {
-        Loc.Next();
-        GameSettings.Save();
     }
 
     void Settings()
@@ -378,6 +376,15 @@ public class VillageMenu : MonoBehaviour
 
     void CloseConfirm() => confirm.gameObject.SetActive(false);
 
+    void OpenInfo()
+    {
+        if (busy) return;
+        info.gameObject.SetActive(true);
+        StartCoroutine(FadeGroup(info, 0f, 1f, 0.2f));
+    }
+
+    void CloseInfo() => info.gameObject.SetActive(false);
+
     static IEnumerator FadeGroup(CanvasGroup g, float from, float to, float time)
     {
         if (g == null) yield break;
@@ -431,8 +438,8 @@ public class VillageMenu : MonoBehaviour
         var tagBox = Item(col, new Vector2(152, -392), new Vector2(900, 80), 0.4f);
         var tag = Txt(tagBox, "", 26, new Color(Cream.r, Cream.g, Cream.b, 0.92f), 1, TextAlignmentOptions.TopLeft);
         Fill(tag.rectTransform);
-        relabel.Add(() => tag.text = "Кыргыз айылынын мурасы\n<size=78%><alpha=#B0>" +
-                                      Loc.T("Наследие кыргызского айыла", "The heritage of a Kyrgyz village") + "</size>");
+        relabel.Add(() => tag.text = "Ата-бабанын мурасы — сенин колуңда\n<size=78%><alpha=#B0>" +
+                                      Loc.T("Наследие предков — в твоих руках", "Our ancestors' heritage is in your hands") + "</size>");
 
         // ---- плашки
         float y = -560f, step = 82f, delay = 0.55f;
@@ -443,7 +450,7 @@ public class VillageMenu : MonoBehaviour
             y -= step; delay += 0.08f;
         }
         Plate(col, y, delay, "Жаңы оюн", () => Loc.T("Новая игра", "New game"), NewGame); y -= step; delay += 0.08f;
-        Plate(col, y, delay, "Тил", () => Loc.T("Язык: Русский", "Language: English"), Language); y -= step; delay += 0.08f;
+        Plate(col, y, delay, "Оюн жөнүндө", () => Loc.T("Как играть", "How to play"), OpenInfo); y -= step; delay += 0.08f;
         Plate(col, y, delay, "Орнотуулар", () => Loc.T("Настройки", "Settings"), Settings); y -= step; delay += 0.08f;
         Plate(col, y, delay, "Чыгуу", () => Loc.T("Выход", "Quit"), Quit);
 
@@ -454,6 +461,7 @@ public class VillageMenu : MonoBehaviour
         relabel.Add(() => foot.text = Loc.T("Дипломный проект  ·  Ala-Too International University", "Diploma project  ·  Ala-Too International University"));
 
         BuildConfirm(root);
+        BuildInfo(root);
 
         // ---- затемнение (вход, смена планов, выход в игру)
         fade = Group("Fade", root);
@@ -536,6 +544,78 @@ public class VillageMenu : MonoBehaviour
         };
         relabel.Add(relabelConfirm);
         confirm.gameObject.SetActive(false);
+    }
+
+    // «Оюн жөнүндө»: об игре слева, управление справа
+    void BuildInfo(Transform root)
+    {
+        info = Group("Info", root);
+        Stretch((RectTransform)info.transform, Vector2.zero, Vector2.one);
+        var dim = info.gameObject.AddComponent<Image>(); dim.color = new Color(0.05f, 0.03f, 0.02f, 0.6f); dim.raycastTarget = true;
+
+        var sh = Img("Shadow", info.transform, MurasTheme.S("shadow"), new Color(0, 0, 0, 0.45f));
+        sh.type = Image.Type.Sliced; sh.rectTransform.anchorMin = sh.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        sh.rectTransform.sizeDelta = new Vector2(1380, 860); sh.rectTransform.anchoredPosition = new Vector2(0, -10);
+        var panel = Img("Panel", info.transform, MurasTheme.S("plate"), new Color32(245, 239, 230, 255));
+        panel.type = Image.Type.Sliced;
+        var prt = panel.rectTransform; prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f); prt.sizeDelta = new Vector2(1300, 780);
+
+        var title = Txt(panel.transform, "", 44, Ink, 0, TextAlignmentOptions.TopLeft);
+        var trt = title.rectTransform; trt.anchorMin = new Vector2(0, 1); trt.anchorMax = new Vector2(1, 1); trt.pivot = new Vector2(0, 1);
+        trt.anchoredPosition = new Vector2(64, -44); trt.sizeDelta = new Vector2(-128, 60);
+        var orn = Img("Ornament", panel.transform, MurasTheme.S("hover_line"), Gold);
+        var ort = orn.rectTransform; ort.anchorMin = ort.anchorMax = new Vector2(0, 1); ort.pivot = new Vector2(0, 1);
+        ort.anchoredPosition = new Vector2(58, -108); ort.sizeDelta = new Vector2(1180, 32);
+
+        var about = Txt(panel.transform, "", 21, Ink, 1, TextAlignmentOptions.TopLeft);
+        about.textWrappingMode = TextWrappingModes.Normal; about.lineSpacing = 6f; about.enableAutoSizing = true; about.fontSizeMin = 17f; about.fontSizeMax = 22f;
+        var art = about.rectTransform; art.anchorMin = art.anchorMax = new Vector2(0, 1); art.pivot = new Vector2(0, 1);
+        art.anchoredPosition = new Vector2(70, -160); art.sizeDelta = new Vector2(630, 480);
+
+        var keys = Txt(panel.transform, "", 20, Ink, 1, TextAlignmentOptions.TopLeft);
+        keys.textWrappingMode = TextWrappingModes.Normal; keys.lineSpacing = 4f; keys.enableAutoSizing = true; keys.fontSizeMin = 16f; keys.fontSizeMax = 21f;
+        var krt = keys.rectTransform; krt.anchorMin = krt.anchorMax = new Vector2(0, 1); krt.pivot = new Vector2(0, 1);
+        krt.anchoredPosition = new Vector2(770, -160); krt.sizeDelta = new Vector2(470, 480);
+
+        var line = Img("Divider", panel.transform, null, new Color(Ink.r, Ink.g, Ink.b, 0.12f));
+        var lrt = line.rectTransform; lrt.anchorMin = lrt.anchorMax = new Vector2(0, 1); lrt.pivot = new Vector2(0, 1);
+        lrt.anchoredPosition = new Vector2(735, -164); lrt.sizeDelta = new Vector2(2, 460);
+
+        SmallButton(panel.transform, new Vector2(0, 64), Terracotta, Cream, CloseInfo, out TMP_Text closeT);
+
+        relabel.Add(() =>
+        {
+            title.text = "Оюн жөнүндө  <size=55%><alpha=#90>" + Loc.T("Об игре", "About the game");
+            string h(string kg, string tr) => "<b>" + kg + "</b>\n<size=82%><alpha=#B0>" + tr + "<alpha=#FF></size>\n";
+            about.text =
+                "<size=110%>" + h("Сен — айылдын коногу", Loc.T("Ты — гость кыргызского айыла", "You are a guest in a Kyrgyz village")) + "</size>" +
+                Loc.T("Гуляй по селу, знакомься с жителями и помогай им. Каждый разговор, задание и мини-игра — это маленький урок кыргызского языка и обычаев.\n\n",
+                      "Walk around, meet the villagers and help them. Every talk, quest and mini-game is a small lesson of the Kyrgyz language and customs.\n\n") +
+                "<color=#B5452F>●</color>  " + Loc.T("Задания жителей и квесты — за них дают опыт (XP)", "Villagers' tasks and quests give you XP") + "\n" +
+                "<color=#B5452F>●</color>  " + Loc.T("Комуз, ат чабыш, көк бөрү, ордо, шырдак и другие игры", "Komuz, at chabysh, kok-boru, ordo, shyrdak and more") + "\n" +
+                "<color=#B5452F>●</color>  " + Loc.T("Новые слова сами попадают в словарь «Сөздүк» с озвучкой", "New words go to the «Sözdük» dictionary, with audio") + "\n" +
+                "<color=#B5452F>●</color>  " + Loc.T("Вечером у костра манасчы рассказывает «Манас»", "In the evening the manaschy tells «Manas» by the fire") + "\n" +
+                "<color=#B5452F>●</color>  " + Loc.T("На базаре опыт меняется на национальную одежду", "At the bazaar, spend XP on national clothes") + "\n\n" +
+                "<alpha=#A0><size=90%>" + Loc.T("В начале и в конце — короткий тест из 10 вопросов: так видно, сколько ты узнал.",
+                                                "A short 10-question test at the start and at the end shows how much you learned.") + "</size>";
+            string k(string key, string what) => "<color=#B5452F><b>" + key + "</b></color><pos=36%>" + what + "\n";
+            keys.text =
+                "<size=110%>" + h("Башкаруу", Loc.T("Управление", "Controls")) + "</size>" +
+                                k("W A S D", Loc.T("ходить", "walk")) +
+                k("Shift", Loc.T("бежать", "run")) +
+                k("E", Loc.T("говорить, действие", "talk, interact")) +
+                k("ПКМ · RMB", Loc.T("вращать камеру", "rotate camera")) +
+                k(Loc.T("Колесо", "Wheel"), Loc.T("приблизить камеру", "zoom")) +
+                k("K", Loc.T("список заданий", "quest list")) +
+                k("J", Loc.T("словарь «Сөздүк»", "«Sözdük» dictionary")) +
+                k("I · Tab", Loc.T("капчык (инвентарь)", "kapchyk (inventory)")) +
+                k("C", Loc.T("гардероб", "wardrobe")) +
+                k("F", Loc.T("фонарь «Чырак»", "«Chyrak» lantern")) +
+                k("H", Loc.T("подсказка", "hint")) +
+                k("Esc", Loc.T("пауза", "pause"));
+            closeT.text = "Жабуу  <size=80%><alpha=#C0>" + Loc.T("Закрыть", "Close");
+        });
+        info.gameObject.SetActive(false);
     }
 
     GameObject SmallButton(Transform parent, Vector2 pos, Color bg, Color fg, Action click, out TMP_Text text)

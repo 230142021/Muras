@@ -14,7 +14,7 @@ public static class VillageMenuTools
     static bool ToggleMenuCheck() { Menu.SetChecked(Toggle, PlayerPrefs.GetInt(Key, 0) == 1); return true; }
 
     [MenuItem("Tools/Diploma/Main Menu/Test: press New game")] static void PNew() => VillageMenu.DebugPress("new");
-    [MenuItem("Tools/Diploma/Main Menu/Test: press Language")] static void PLang() => VillageMenu.DebugPress("lang");
+    [MenuItem("Tools/Diploma/Main Menu/Test: press About")] static void PAbout() => VillageMenu.DebugPress("about");
     [MenuItem("Tools/Diploma/Main Menu/Test: press Settings")] static void PSet() => VillageMenu.DebugPress("settings");
 
     [MenuItem("Tools/Diploma/Main Menu/Open live menu now (Play Mode)")]
